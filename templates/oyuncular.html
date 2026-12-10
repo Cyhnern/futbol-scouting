@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Oyuncu Listesi - Futbol Scouting{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people me-2"></i>Toplam Oyuncu</h5>
+                <h2 class="display-4">{{ oyuncular|length }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="bi bi-table me-2"></i>Oyuncu Listesi</h5>
+            </div>
+            <div class="card-body">
+                {% if oyuncular %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Adı Soyadı</th>
+                                <th>Mevki</th>
+                                <th>Yaş</th>
+                                <th>Takım</th>
+                                <th>Piyasa Değeri (€)</th>
+                                <th>Sözleşme Bitiş</th>
+                                <th>Genel Not</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for o in oyuncular %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <a href="{{ url_for('oyuncu_detay', oyuncu_id=o.oyuncu_id) }}" class="text-decoration-none fw-bold">
+                                        {{ o.Ad }} {{ o.Soyad }}
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-warning text-dark">{{ o.Mevki_Adi }}</span></td>
+                                <td>
+                                    {{ o.Dogum_Tarihi if o.Dogum_Tarihi else '-' }}
+                                </td>
+                                <td>{{ o.Takim_Adi }}</td>
+                                <td class="fw-bold text-warning">{{ "{:,.0f}".format(o.Piyarsa_Degeri) if o.Piyarsa_Degeri else '-' }}</td>
+                                <td>{{ o.Sozlesme_Bitis if o.Sozlesme_Bitis else '-' }}</td>
+                                <td>{{ o.Genel_Not if o.Genel_Not else '-' }}</td>
+                                <td>
+                                    <a href="{{ url_for('oyuncu_detay', oyuncu_id=o.oyuncu_id) }}" class="btn btn-sm btn-success">
+                                        Detay
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">Henüz oyuncu bulunamadı.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

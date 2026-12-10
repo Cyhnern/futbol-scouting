@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Transfer Hedefleri{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-arrow-right-circle me-2"></i>Transfer Hedefleri</h2>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Transfer Öncelik Listesi</h5>
+    </div>
+    <div class="card-body">
+        {% if hedefler %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Oyuncu</th>
+                        <th>Mevki</th>
+                        <th>Piyasa Değeri</th>
+                        <th>Sözleşme Bitiş</th>
+                        <th>Önerilen Bedel</th>
+                        <th>Durum</th>
+                        <th>Etiket</th>
+                        <th>Eklenme</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in hedefler %}
+                    <tr>
+                        <td>{{ h.hedef_id }}</td>
+                        <td>{{ h.Ad }} {{ h.Soyad }}</td>
+                        <td><span class="badge bg-secondary">{{ h.Mevki_Adi }}</span></td>
+                        <td>€ {{ "%.2f"|format(h.Piyarsa_Degeri) }}</td>
+                        <td>{{ h.Sozlesme_Bitis.strftime('%d.%m.%Y') if h.Sozlesme_Bitis else '-' }}</td>
+                        <td>€ {{ "%.2f"|format(h.Onerilen_Bedel) if h.Onerilen_Bedel else '-' }}</td>
+                        <td>
+                            <span class="badge bg-{% if h.Durum == 'Anlaşıldı' %}success{% elif h.Durum == 'Teklif Yapıldı' %}warning{% else %}primary{% endif %}">
+                                {{ h.Durum }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if h.Etiket %}
+                            <span class="badge bg-dark">{{ h.Etiket }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ h.Eklenme_Tarihi.strftime('%d.%m.%Y') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-inbox display-4 text-muted"></i>
+            <p class="text-muted">Henüz transfer hedefi eklenmemiş.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

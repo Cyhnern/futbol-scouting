@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Özel SQL Sorgusu - Futbol Scouting</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 40px auto; padding: 0 20px; background: #f4f4f4; }
+        h1 { color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+        textarea { width: 100%; height: 150px; font-family: monospace; font-size: 14px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #2c3e50; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #34495e; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #2c3e50; color: white; }
+        tr:nth-child(even) { background: #f2f2f2; }
+        .example { margin-top: 20px; padding: 15px; background: #e8f4fd; border-radius: 4px; border-left: 4px solid #3498db; }
+        .example code { font-family: monospace; color: #c7254e; background: #f9f2f4; padding: 2px 4px; }
+        .flash { padding: 10px; margin-bottom: 15px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        a.back { display: inline-block; margin-top: 20px; color: #2c3e50; text-decoration: none; }
+        a.back:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Özel SQL Sorgusu Çalıştır</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <label for="sorgu"><strong>SQL Sorgu Yazın:</strong></label><br>
+        <textarea name="sorgu" id="sorgu" required>{{ sorgu_metni }}</textarea><br>
+        <button type="submit">▶ Sorguyu Çalıştır</button>
+    </form>
+
+    <div class="example">
+        <strong>Örnek Sorgular:</strong><br>
+        • 20 yaş altındaki oyuncular:<br>
+        <code>SELECT Ad, Soyad, Dogum_Tarihi, Piyarsa_Degeri FROM Oyuncular WHERE DATEDIFF(YEAR, Dogum_Tarihi, GETDATE()) < 20 ORDER BY Dogum_Tarihi DESC;</code><br><br>
+        • Tüm takımlar:<br>
+        <code>SELECT * FROM Takimlar ORDER BY Takim_Adi;</code><br><br>
+        • Ortalama puanı 8'in üstünde olan oyuncular:<br>
+        <code>SELECT o.Ad, o.Soyad, AVG(sr.Puan) AS Ortalama FROM Oyuncular o JOIN Scout_Raporlari sr ON o.oyuncu_id = sr.oyuncu_id GROUP BY o.Ad, o.Soyad HAVING AVG(sr.Puan) > 8;</code>
+    </div>
+
+    {% if sonuclar is not none and kolonlar is not none %}
+        <h2>Sonuçlar ({{ sonuclar|length }} satır)</h2>
+        <table>
+            <thead>
+                <tr>
+                    {% for kolon in kolonlar %}
+                        <th>{{ kolon }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for satir in sonuclar %}
+                    <tr>
+                        {% for kolon in kolonlar %}
+                            <td>{{ satir[kolon] }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <br>
+    <a class="back" href="/">← Anasayfaya Dön</a>
+</body>
+</html>

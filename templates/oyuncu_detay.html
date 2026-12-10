@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ oyuncu.Ad }} {{ oyuncu.Soyad }} - Detay{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-person me-2"></i>{{ oyuncu.Ad }} {{ oyuncu.Soyad }}</h2>
+    <a href="{{ url_for('oyuncular') }}" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i>Geri Dön</a>
+</div>
+
+<div class="row g-4">
+    <!-- Bilgi Kartı -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Oyuncu Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><strong>Mevki:</strong> {{ oyuncu.Mevki_Adi }}</li>
+                    <li class="list-group-item"><strong>Takım:</strong> {{ oyuncu.Takim_Adi }}</li>
+                    <li class="list-group-item"><strong>Uyruk:</strong> {{ oyuncu.Ulke_Adi }}</li>
+                    <li class="list-group-item"><strong>Doğum Tarihi:</strong> {{ oyuncu.Dogum_Tarihi.strftime('%d.%m.%Y') if oyuncu.Dogum_Tarihi else '-' }}</li>
+                    <li class="list-group-item"><strong>Yaş:</strong> {{ (2026 - oyuncu.Dogum_Tarihi.year) if oyuncu.Dogum_Tarihi else '-' }}</li>
+                    <li class="list-group-item"><strong>Boy:</strong> {{ oyuncu.Boy }} m</li>
+                    <li class="list-group-item"><strong>Kilo:</strong> {{ oyuncu.Kilo }} kg</li>
+                    <li class="list-group-item"><strong>Piyasa Değeri:</strong> € {{ "%.2f"|format(oyuncu.Piyarsa_Degeri) }}</li>
+                    <li class="list-group-item"><strong>Sözleşme Bitiş:</strong> {{ oyuncu.Sozlesme_Bitis.strftime('%d.%m.%Y') if oyuncu.Sozlesme_Bitis else '-' }}</li>
+                    <li class="list-group-item"><strong>Genel Not:</strong>
+                        <span class="badge-puan text-{% if oyuncu.Genel_Not >= 8.5 %}success{% elif oyuncu.Genel_Not >= 7 %}warning{% else %}danger{% endif %}">
+                            {{ "%.2f"|format(oyuncu.Genel_Not or 0) }}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scout Raporları -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-person me-2"></i>Scout Raporları</h5>
+            </div>
+            <div class="card-body">
+                {% if raporlar %}
+                {% for r in raporlar %}
+                <div class="mb-3 p-3 border rounded">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ r.Scout_Ad }} {{ r.Scout_Soyad }}</strong>
+                            <span class="badge bg-primary ms-2">{{ "%.1f"|format(r.Puan) }}</span>
+                        </div>
+                        <small class="text-muted">{{ r.Rapor_Tarihi.strftime('%d.%m.%Y') }}</small>
+                    </div>
+                    {% if r.Teknik_Yorum %}
+                    <p class="mb-1"><strong>Teknik:</strong> {{ r.Teknik_Yorum }}</p>
+                    {% endif %}
+                    {% if r.Mental_Yorum %}
+                    <p class="mb-0"><strong>Mental:</strong> {{ r.Mental_Yorum }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">Henüz scout raporu eklenmemiş.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Maç İstatistikleri -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Maç İstatistikleri</h5>
+            </div>
+            <div class="card-body">
+                {% if istatistikler %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Dakika</th>
+                                <th>Gol</th>
+                                <th>Asist</th>
+                                <th>Pas %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in istatistikler %}
+                            <tr>
+                                <td>{{ i.Mac_Tarihi.strftime('%d.%m.%Y') }}</td>
+                                <td>{{ i.Calisma_Suresi or '-' }}</td>
+                                <td>{{ i.Gol or 0 }}</td>
+                                <td>{{ i.Asist or 0 }}</td>
+                                <td>{{ "%.1f"|format(i.Pas_Yuzdesi) if i.Pas_Yuzdesi else '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Henüz maç istatistiği yok.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
