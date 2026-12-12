@@ -161,17 +161,24 @@ def rapor_ekle():
             if not scout_id or not oyuncu_id or not puan:
                 flash('Lütfen zorunlu alanları doldurun.', 'error')
             else:
+                try:
+                    scout_id = int(scout_id)
+                    oyuncu_id = int(oyuncu_id)
+                    puan = float(puan)
+                except ValueError:
+                    flash('Geçersiz sayı formatı!', 'error')
+                    return render_template('rapor_ekle.html',
+                                           scoutlar=rows_to_dicts(conn.cursor(),
+                                                                  conn.cursor().execute("SELECT scout_id, Ad, Soyad FROM Scoutlar ORDER BY Ad, Soyad").fetchall()),
+                                           oyuncular=rows_to_dicts(conn.cursor(),
+                                                                   conn.cursor().execute("SELECT oyuncu_id, Ad, Soyad FROM Oyuncular ORDER BY Ad, Soyad").fetchall()))
                 cursor = conn.cursor()
-                cursor.execute("""
-                    INSERT INTO Scout_Raporlari (scout_id, oyuncu_id, Puan, Teknik_Yorum, Mental_Yorum)
-                    VALUES (?, ?, ?, ?, ?)
-                """, (scout_id, oyuncu_id, puan, teknik_yorum, mental_yorum))
-                conn.commit()
                 cursor.execute("EXEC sp_yeni_scout_raporu_ekle ?, ?, ?, ?, ?",
                                (scout_id, oyuncu_id, puan, teknik_yorum, mental_yorum))
                 conn.commit()
                 flash('Scout raporu başarıyla eklendi!', 'success')
                 return redirect(url_for('oyuncu_detay', oyuncu_id=oyuncu_id))
+        cursor = conn.cursor()
         cursor.execute("SELECT scout_id, Ad, Soyad FROM Scoutlar ORDER BY Ad, Soyad")
         scoutlar = rows_to_dicts(cursor, cursor.fetchall())
         cursor.execute("SELECT oyuncu_id, Ad, Soyad FROM Oyuncular ORDER BY Ad, Soyad")
