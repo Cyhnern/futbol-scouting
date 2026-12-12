@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Scout Detay - {{ scout.Ad }} {{ scout.Soyad }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 style="color: #003366; border-bottom: 3px solid #f59e0b; padding-bottom: 10px;">
+                👁️ {{ scout.Ad }} {{ scout.Soyad }}
+            </h2>
+        </div>
+        <a href="{{ url_for('scoutlar') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Geri Dön
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h5 class="card-title">{{ scout.Ad }} {{ scout.Soyad }}</h5>
+                    <p class="card-text"><strong>Uzmanlık:</strong> {{ scout.Uzmanlik_Alani or 'Belirtilmemiş' }}</p>
+                    <p class="card-text"><strong>Takım:</strong> {{ scout.Takim_Adi or 'Atanmamış' }}</p>
+                    <p class="card-text"><strong>Scout ID:</strong> {{ scout.scout_id }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h5 style="color: #003366;">📋 Bu Scout'un Bulduğu Oyuncular</h5>
+
+    {% if oyuncular|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Oyuncu</th>
+                    <th>Mevki</th>
+                    <th>Puan</th>
+                    <th>Rapor Tarihi</th>
+                    <th>Teknik Yorum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in oyuncular %}
+                <tr>
+                    <td>{{ o.oyuncu_id }}</td>
+                    <td>
+                        <a href="{{ url_for('oyuncu_detay', oyuncu_id=o.oyuncu_id) }}">{{ o.Ad }} {{ o.Soyad }}</a>
+                    </td>
+                    <td>{{ o.Mevki_Adi }}</td>
+                    <td><span class="badge bg-warning text-dark">{{ o.Puan }}</span></td>
+                    <td>{{ o.Rapor_Tarihi }}</td>
+                    <td>{{ o.Teknik_Yorum[:50] }}{% if o.Teknik_Yorum|length > 50 %}...{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        Bu scout henüz hiç oyuncu bulmamış veya rapor eklememiş.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

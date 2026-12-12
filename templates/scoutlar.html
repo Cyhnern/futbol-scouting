@@ -22,7 +22,7 @@
                     <p><strong>Ortalama Puan:</strong> <span class="badge-puan">{{ scout.Ortalama_Puan or '-' }}</span></p>
                 </div>
                 <div class="card-footer bg-light text-center">
-                    <small class="text-muted">ID: {{ scout.scout_id }}</small>
+                    <a href="{{ url_for('scout_detay', scout_id=scout.scout_id) }}" class="btn btn-warning btn-sm w-100">🔍 Bulduğu Oyuncuları Gör</a>
                 </div>
             </div>
         </div>

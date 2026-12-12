@@ -277,6 +277,39 @@ def ozel_sorgu():
             finally:
                 conn.close()
     
+    return render_template('ozel_sorgu.html', sonuclar=sonuclar, kolonlar=kolonlar, sorgu_metni=sorgu_metni)
+
+@app.route('/scout-detay/<int:scout_id>')
+def scout_detay(scout_id):
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT s.scout_id, s.Ad, s.Soyad, s.Uzmanlik_Alani, t.Takim_Adi
+            FROM Scoutlar s
+            LEFT JOIN Takimlar t ON s.Takim_id = t.takim_id
+            WHERE s.scout_id = ?
+        """, (scout_id,))
+        scout = row_to_dict(cursor, cursor.fetchone())
+        
+        if not scout:
+            flash('Scout bulunamadı.', 'error')
+            return redirect(url_for('scoutlar'))
+        
+        cursor.execute("""
+            SELECT o.oyuncu_id, o.Ad, o.Soyad, m.Mevki_Adi,
+                   sr.Puan, sr.Rapor_Tarihi, sr.Teknik_Yorum, sr.Mental_Yorum
+            FROM Scout_Raporlari sr
+            JOIN Oyuncular o ON sr.oyuncu_id = o.oyuncu_id
+            JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
+            WHERE sr.scout_id = ?
+            ORDER BY sr.Rapor_Tarihi DESC
+        """, (scout_id,))
+        oyuncular_listesi = rows_to_dicts(cursor, cursor.fetchall())
+    finally:
+        conn.close()
+    return render_template('scout_detay.html', scout=scout, oyuncular=oyuncular_listesi)
+
 @app.route('/scoutlar')
 def scoutlar():
     conn = get_db_connection()
@@ -298,8 +331,6 @@ def scoutlar():
         conn.close()
     return render_template('scoutlar.html', scoutlar=scoutlar_listesi)
 
-if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
 
