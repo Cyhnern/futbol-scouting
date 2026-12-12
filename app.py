@@ -277,10 +277,29 @@ def ozel_sorgu():
             finally:
                 conn.close()
     
-    return render_template('ozel_sorgu.html', 
-                           sonuclar=sonuclar, 
-                           kolonlar=kolonlar, 
-                           sorgu_metni=sorgu_metni)
+@app.route('/scoutlar')
+def scoutlar():
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT s.scout_id, s.Ad, s.Soyad, s.Uzmanlik_Alani,
+                   t.Takim_Adi,
+                   COUNT(sr.rapor_id) AS Rapor_Sayisi,
+                   ROUND(AVG(sr.Puan), 2) AS Ortalama_Puan
+            FROM Scoutlar s
+            LEFT JOIN Takimlar t ON s.Takim_id = t.takim_id
+            LEFT JOIN Scout_Raporlari sr ON s.scout_id = sr.scout_id
+            GROUP BY s.scout_id, s.Ad, s.Soyad, s.Uzmanlik_Alani, t.Takim_Adi
+            ORDER BY s.scout_id
+        """)
+        scoutlar_listesi = rows_to_dicts(cursor, cursor.fetchall())
+    finally:
+        conn.close()
+    return render_template('scoutlar.html', scoutlar=scoutlar_listesi)
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5000)
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
 

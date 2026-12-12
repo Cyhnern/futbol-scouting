@@ -77,8 +77,8 @@ for i in range(1, 201):
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (ad, soyad, dogum_tarihi, boy, kilo, ulke[0], takim[0], mevkiler[mevki], piyarsa_degeri, sozlesme_bitisi, genel_not))
     
-    cursor.execute("SELECT SCOPE_IDENTITY()")
-    oyuncu_id = int(cursor.fetchone()[0])
+    cursor.execute("SELECT MAX(oyuncu_id) FROM Oyuncular")
+    oyuncu_id = cursor.fetchone()[0]
     
     # Her oyuncuya 1-3 scout raporu ekle
     rapor_sayisi = random.randint(1, 3)
