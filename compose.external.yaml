@@ -1,0 +1,28 @@
+# Native ARM64/AMD64 application connecting to an existing SQL Server.
+name: futbol-scouting-external
+services:
+  web:
+    build:
+      context: .
+      args:
+        APP_DIR: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-5000}:8000"
+    environment:
+      DB_DRIVER: ODBC Driver 18 for SQL Server
+      DB_SERVER: ${DB_SERVER:?Set DB_SERVER to the SQL Server TCP address}
+      DB_NAME: ${DB_NAME:-futbol_scouting_db}
+      DB_USER: ${DB_USER:?Set DB_USER for SQL Authentication}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_TRUSTED_CONNECTION: "no"
+      DB_ENCRYPT: "yes"
+      DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-no}
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?Set FLASK_SECRET_KEY in .env}
+      AUTO_INIT_DB: ${AUTO_INIT_DB:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      start_period: 60s
+      retries: 6
+    restart: unless-stopped

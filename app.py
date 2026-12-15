@@ -4,6 +4,8 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 import secrets
 import hmac
+import os
+from database import DB_CONFIG, get_db_connection
 
 
 def calculate_age(birth_date, today=None):
@@ -17,25 +19,7 @@ AGE_SQL = "(DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) - CASE WHEN MONTH(o.Dogum_
 
 app = Flask(__name__)
 app.jinja_env.filters['age'] = calculate_age
-app.secret_key = 'futbol_scouting_gizli_anahtar_2026'
-
-DB_CONFIG = {
-    'driver': '{ODBC Driver 17 for SQL Server}',
-    'server': r'localhost\SQLEXPRESS',
-    'database': 'futbol_scouting_db',
-    'trusted_connection': 'yes'
-}
-
-
-def get_db_connection():
-    conn_str = (
-        f"DRIVER={DB_CONFIG['driver']};"
-        f"SERVER={DB_CONFIG['server']};"
-        f"DATABASE={DB_CONFIG['database']};"
-        f"Trusted_Connection={DB_CONFIG['trusted_connection']};"
-    )
-    return pyodbc.connect(conn_str)
-
+app.secret_key = os.getenv('FLASK_SECRET_KEY', 'futbol_scouting_gizli_anahtar_2026')
 
 def row_to_dict(cursor, row):
     if row is None:

@@ -1,8 +1,141 @@
 # Futbol Kulübü Scouting ve Transfer Yönetim Sistemi
 
-Üç kişilik ekibimiz için kurulum ve çalışma rehberi. Uygulama **Python + Flask**, veritabanı **Microsoft SQL Server** kullanır. Komutlar Windows PowerShell içindir.
+Üç kişilik ekibimiz için kurulum ve çalışma rehberi. Uygulama **Python + Flask**, veritabanı **Microsoft SQL Server** kullanır. Docker kurulumu Windows, macOS ve Linux içindir; Docker kullanmadan kurulum bölümü Windows PowerShell içindir.
 
 Her ekip üyesi aşağıdaki kurulumu kendi bilgisayarında bir kez yapar. GitHub kodları paylaşır; bilgisayarınızdaki veritabanı kayıtlarını otomatik paylaşmaz.
+
+## Docker ile kurulum — Windows / Mac / Linux
+
+Docker yönteminde bilgisayara ayrıca Python, ODBC veya SQL Server kurmanız gerekmez; bunlar konteynerlerde hazırlanır. **SQL Server 2025 Express ve T-SQL kullanmaya devam ederiz.** Aşağıdaki komutlar GitHub'dan klonlanan deponun kökünde çalıştırılır.
+
+### Gerekenler
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) ve Git. Linux'ta Docker Engine + Compose eklentisi de kullanılabilir.
+- Windows'ta Docker Desktop Linux containers modunda, Mac'te işlemcinize uygun Docker Desktop sürümüyle çalışmalı.
+- İmajların ilk indirmesi için internet ve disk alanı gerekir. SQL Server ile uygulama için Docker'a en az 4 GB, mümkünse 6 GB RAM ayırın.
+
+| Bilgisayar | Kullanılacak yol |
+| --- | --- |
+| Windows / Linux x86-64 | A: uygulama ve SQL Server birlikte |
+| Intel Mac | A: Docker'ın Linux ortamında uygulama ve SQL Server birlikte |
+| Apple Silicon Mac (M1/M2/M3/M4/M5…) | B önerilir: uygulama ARM64 Docker konteynerinde, SQL Server başka bir x86-64 bilgisayarda |
+
+**Apple Silicon ayrıntısı:** Microsoft SQL Server imajı yalnızca x86-64 içindir. A seçeneği veritabanında `platform: linux/amd64` belirtir; Apple Silicon'da bu emülasyon gerektirir ve Microsoft bu ortamı test edilmiş/desteklenen bir yapılandırma olarak kabul etmez. Dolayısıyla her M serisi Mac'te yerel SQL Server'ın açılacağını garanti edemeyiz. [Microsoft'un platform notu](https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker). B seçeneği Mac'te SQL Server çalıştırmaz ve bu kısıtı aşar.
+
+### A. Uygulama ve veritabanını birlikte başlatma
+
+```bash
+git clone https://github.com/Cyhnern/futbol-scouting.git
+cd futbol-scouting
+```
+
+`.env.example` dosyasını `.env` adıyla kopyalayın:
+
+```bash
+# Mac / Linux
+cp .env.example .env
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+```
+
+`.env` dosyasında **MSSQL_SA_PASSWORD** ve **FLASK_SECRET_KEY** örneklerini kendi değerlerinizle değiştirin. SQL şifresi en az 8 karakter olmalı ve büyük harf, küçük harf, rakam, sembol gruplarından en az üçünü içermeli; uzun ve güçlü bir değer kullanın. Oturum anahtarı için uzun rastgele bir değer girin. `$` içeren değerleri Compose değişkeni sayılmaması için `.env` içinde tek tırnağa alın. Bu dosyayı paylaşmayın/commit etmeyin.
+
+Docker Desktop açıkken:
+
+```bash
+docker compose up --build -d
+docker compose ps
+docker compose logs -f web
+```
+
+İlk indirme/kurulum birkaç dakika sürebilir. SQL Server hazır olmadan uygulama başlamaz. İlk açılışta veritabanı, tablolar, 13 örnek oyuncu, görünümler, prosedür ve tetikleyici otomatik hazırlanır. Sonraki açılışlar mevcut kayıtları korur. Web loglarında Gunicorn başladıktan sonra [http://localhost:5000](http://localhost:5000) adresini açın. Log izlemeyi Ctrl+C ile bırakabilirsiniz; `-d` ile başlatılan konteynerler çalışmaya devam eder.
+
+İsteğe bağlı **tam 200 oyunculuk demo**:
+
+```bash
+docker compose exec web python generate_real_players.py
+```
+
+Bu komut mevcut oyuncu, rapor, maç ve transfer verilerini silerek demo oluşturur; çalışma verisi girildikten sonra çalıştırmayın. Veriler rastgele üretilir; üç kişinin aynı kayıtları görmesi için ortak bir veritabanı gerekir.
+
+Güncelleme ve durdurma:
+
+```bash
+git pull --ff-only origin main
+docker compose up --build -d
+
+# Durdur: SQL kayıtları named volume içinde korunur.
+docker compose down
+```
+
+`docker compose down -v` veritabanı volume'unu siler; verilerinizi korumak için `-v` kullanmayın. Konteynerleri yeniden oluşturmak veriyi eşitlemez veya yerel Windows SQL Server kayıtlarını otomatik taşımaz. Bu Docker kurulumu ayrı bir veritabanıdır. Mevcut 200 oyuncunuz Windows SQL Server'daysa Docker'da onları görmek için SQL yedeğini ayrıca taşımanız gerekir.
+
+Port 5000 doluysa `.env` içinde `APP_PORT=5050` yazıp yeniden başlatın; adres `http://localhost:5050` olur. Veritabanının portu varsayılan olarak bilgisayarınıza/ağa açılmaz. Web de varsayılan olarak yalnızca kendi bilgisayarınızdaki tarayıcıdan erişilir.
+
+### B. Apple Silicon için: Docker uygulaması + mevcut SQL Server
+
+Bu seçenek uygulama imajını bilgisayarın kendi mimarisinde derler; SQL Server başka bir x86-64 sunucuda çalışır. Örneğin ekipteki Windows bilgisayarının erişilebilir SQL Server'ını kullanabilirsiniz. Böylece üç ekip üyesi de aynı verilerle çalışabilir.
+
+1. Projeyi klonlayıp `.env.example` → `.env` kopyalayın.
+2. `.env` içine aşağıdaki ayarları ekleyin; IP, kullanıcı ve şifre örneklerini kendi SQL Server'ınızla değiştirin:
+
+```dotenv
+FLASK_SECRET_KEY=uzun-rastgele-bir-oturum-anahtari
+APP_PORT=5000
+DB_SERVER=192.168.1.10,1433
+DB_NAME=futbol_scouting_db
+DB_USER=scout_app
+DB_PASSWORD='SQL-kullanicisinin-sifresi'
+DB_TRUST_SERVER_CERTIFICATE=no
+AUTO_INIT_DB=false
+```
+
+3. A seçeneği aynı bilgisayarda çalışıyorsa önce `docker compose down` ile kapatın; iki seçenek aynı web portunu kullanır. Ardından yalnızca uygulamayı çalıştırın:
+
+```bash
+docker compose -f compose.external.yaml up --build -d
+docker compose -f compose.external.yaml logs -f web
+```
+
+Adres yine [http://localhost:5000](http://localhost:5000). Durdurmak için:
+
+```bash
+docker compose -f compose.external.yaml down
+```
+
+Uzak SQL Server'da yöneticinizin **TCP/IP bağlantısını**, sabit portu ve ekip bilgisayarlarına erişimi ayarlaması gerekir. SQL Server SQL Authentication (Mixed Mode) kabul etmeli; Windows Authentication konteynerde kullanılmaz. `DB_USER`, veritabanı tablolarına erişebilen ve rapor prosedürünü çalıştırabilen bir SQL login olmalı. `localhost\SQLEXPRESS` yerine erişilebilir **IP/hostname,port** kullanın; Mac'teki `localhost` Windows bilgisayarını göstermez. SQL Server aynı Docker host bilgisayarındaysa `host.docker.internal,1433` kullanılabilir.
+
+`AUTO_INIT_DB=false` mevcut ortak veritabanının açılışta değiştirilmesini önler. İlk veritabanı kurulumunu yöneticiniz yapsın. Tamamen boş ve bu projeye ayrılmış bir SQL Server'da ilk kurulumu konteynerin yapması istenirse, veritabanı oluşturma yetkili login ile `AUTO_INIT_DB=true` kullanılabilir; sonra tekrar `false` yapın. Güncel şema/view/tetikleyiciler ortak sunucuda da bulunmalı.
+
+Geçerli sunucu sertifikasıyla `DB_TRUST_SERVER_CERTIFICATE=no` bırakın. Yalnızca kendi yerel geliştirme sunucunuz kendinden imzalı sertifika kullanıyorsa `yes` seçilebilir. Bu durumda sertifika kimliği doğrulanmaz. A seçeneğinde Docker içindeki yerel SQL Server için bu ayar `yes` olarak tanımlıdır.
+
+### Docker sorun giderme ve kontroller
+
+- `Cannot connect to Docker daemon`: Docker Desktop'ı açıp hazır olmasını bekleyin.
+- `db unhealthy`: `docker compose logs db` ile kontrol edin; şifre politikasını, RAM'i ve işlemci mimarisini inceleyin.
+- `no matching manifest` / `exec format error` / SQL Server çökmesi (Apple Silicon): SQL Server ARM imajı yoktur; B seçeneğine geçin.
+- `Login failed`: `.env` şifresi ile volume'daki SQL login şifresi eşleşmeli. Mevcut volume varken `.env` şifresini değiştirmek SQL Server'daki şifreyi değiştirmez.
+- Uzak sunucuda bağlantı zaman aşımı: TCP/IP, IP/port, ağ erişimi ve login yetkilerini kontrol edin.
+- Docker içindeki değişikliklerin görünmesi için `docker compose up --build -d` çalıştırın.
+
+```bash
+docker compose exec web python -m unittest discover -s tests -v
+docker compose exec -e PYTHONPATH=/app web python tests/check_database_labels.py
+docker compose exec -e PYTHONPATH=/app web python tests/check_transfer_management.py
+```
+
+Doğrulama notu: AMD64 tam kurulumunda SQL Server 2025 Express, ilk açılış, sayfalar, transfer işlemleri ve konteynerler yeniden oluşturulduğunda kayıtların korunması kontrol edildi. ARM64 uygulama imajı da derlenip x86-64 SQL Server’a bağlandı; fiziksel Mac cihazında test yapılmadı. Apple Silicon üzerinde yerel SQL Server emülasyonunun desteğiyle ilgili yukarıdaki kısıt devam eder.
+
+Son iki kontrol test yazmalarını geri alır. B seçeneğinde komutlarda `docker compose` sonrasına `-f compose.external.yaml` ekleyin. `.env` yalnızca Compose tarafından okunur; Docker kullanmadan Python çalıştırıyorsanız ortam değişkenlerini terminalde ayarlamanız gerekir.
+
+---
+
+## Docker kullanmadan Windows kurulumu
+
+Aşağıdaki bölümler Docker kullanmadan yerel Windows SQL Server Express ile çalışmak isteyenler içindir.
 
 ## 1. Gerekli programları kurun
 
@@ -60,11 +193,11 @@ ODBC kurulumunu doğrulayın:
 
 ## 4. SQL Server bağlantısını kontrol edin
 
-Varsayılan ayarlar `app.py` dosyasındaki `DB_CONFIG` içinde:
+Varsayılan bağlantı ayarları `database.py` dosyasındaki `DB_CONFIG` içinde tanımlanır. `DB_SERVER`, `DB_NAME`, `DB_DRIVER`, `DB_USER`, `DB_PASSWORD` gibi ortam değişkenleriyle değiştirilebilir. Yerel Windows varsayılanı:
 
 ```python
 DB_CONFIG = {
-    'driver': '{ODBC Driver 17 for SQL Server}',
+    'driver': 'ODBC Driver 17 for SQL Server',
     'server': r'localhost\SQLEXPRESS',
     'database': 'futbol_scouting_db',
     'trusted_connection': 'yes'
@@ -75,7 +208,7 @@ Windows kimlik doğrulaması kullanıldığı için ayrıca veritabanı kullanı
 
 SSMS kullanıyorsanız **Server type: Database Engine**, **Server name: `localhost\SQLEXPRESS`**, **Authentication: Windows Authentication** ile bağlanın. Yerel geliştirme sunucusunda SSMS sertifika hatası verirse bağlantı ayarlarında **Trust server certificate** seçeneğini kullanabilirsiniz.
 
-Sunucunuzu farklı bir adla kurduysanız `app.py` içindeki `server` değerini değiştirin. `setup_db.py` ve `update_labels.py` uygulamanın bağlantı ayarını kullanır. İsteğe bağlı oyuncu üretme betikleri kendi bağlantı metinlerini içerir; onları kullanacaksanız sunucu adresini bu dosyalarda da eşleştirin.
+Sunucunuzu farklı bir adla kurduysanız PowerShell'de `$env:DB_SERVER = 'sunucu_adiniz'` ayarlayın veya `database.py` varsayılanını değiştirin. Uygulama, kurulum/güncelleme ve her iki demo oyuncu üretme betiği aynı bağlantı ayarını kullanır.
 
 ## 5. Veritabanını ilk kez oluşturun
 
@@ -227,7 +360,11 @@ Entegrasyon kontrolleri sözleşme etiketlerini, sayfaları ve transfer hedefi e
 
 ```text
 futbol-scouting/
-├── app.py                     # Flask uygulaması ve bağlantı ayarları
+├── app.py                     # Flask uygulaması
+├── database.py                # Ortak bağlantı ve ortam değişkenleri
+├── Dockerfile                 # Python + ODBC uygulama imajı
+├── compose.yaml               # Uygulama + SQL Server
+├── compose.external.yaml      # Harici SQL Server kullanan uygulama
 ├── requirements.txt           # Python bağımlılıkları
 ├── setup_db.py                # İlk kurulum; mevcut veritabanını korur
 ├── update_labels.py           # Mevcut veritabanında görünüm/tetikleyici güncellemesi

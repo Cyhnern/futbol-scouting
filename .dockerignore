@@ -1,0 +1,14 @@
+.git
+.github-sync
+.venv
+venv
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+.env*
+**/.env*
+*.bak
+*.mdf
+*.ldf
+.21st

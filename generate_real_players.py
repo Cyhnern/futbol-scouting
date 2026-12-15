@@ -1,14 +1,9 @@
 import pyodbc
 import random
 
-conn_str = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=localhost\\SQLEXPRESS;"
-    "DATABASE=futbol_scouting_db;"
-    "Trusted_Connection=yes;"
-)
+from database import get_db_connection
 
-conn = pyodbc.connect(conn_str)
+conn = get_db_connection()
 cursor = conn.cursor()
 
 cursor.execute("DELETE FROM Mac_Istatistikleri")

@@ -1,7 +1,7 @@
 """Mevcut verileri koruyarak etiket görünümünü ve tetikleyiciyi günceller."""
 from pathlib import Path
 import re
-from app import get_db_connection
+from database import DB_CONFIG, get_db_connection
 
 
 def update_labels():
@@ -11,6 +11,8 @@ def update_labels():
     try:
         for name in ("04_create_views.sql", "06_triggers.sql"):
             sql = (database / name).read_text(encoding="utf-8")
+            quoted = '[' + DB_CONFIG['database'].replace(']', ']]') + ']'
+            sql = re.sub(r'(?im)^USE\s+futbol_scouting_db\s*;', lambda match: f'USE {quoted};', sql)
             for batch in re.split(r"^\s*GO\s*$", sql, flags=re.MULTILINE | re.IGNORECASE):
                 if batch.strip():
                     conn.execute(batch)

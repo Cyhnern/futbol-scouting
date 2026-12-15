@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 import pyodbc
-from app import DB_CONFIG, get_db_connection
+from database import DB_CONFIG, get_db_connection, build_connection_string
 
 FILES = (
     "01_create_database.sql", "02_insert_seed_data.sql", "03_create_indexes.sql",
@@ -15,11 +15,7 @@ def setup_database():
     base = here / "DATABASE" if (here / "DATABASE").is_dir() else here.parent / "DATABASE"
     # Dosyaların tamamını bağlantı kurmadan önce doğrula.
     scripts = [(name, (base / name).read_text(encoding="utf-8-sig")) for name in FILES]
-    master = pyodbc.connect(
-        f"DRIVER={DB_CONFIG['driver']};SERVER={DB_CONFIG['server']};"
-        f"DATABASE=master;Trusted_Connection={DB_CONFIG['trusted_connection']};",
-        autocommit=True, timeout=10,
-    )
+    master = pyodbc.connect(build_connection_string('master'), autocommit=True, timeout=10)
     database = DB_CONFIG["database"]
     try:
         if master.execute("SELECT DB_ID(?)", database).fetchone()[0] is not None:
@@ -36,7 +32,7 @@ def setup_database():
     try:
         for name, sql in scripts:
             # SQL dosyaları sabit proje veritabanını kullanır; ayarla eşleştir.
-            sql = re.sub(r"(?im)^USE\s+futbol_scouting_db\s*;", f"USE {quoted};", sql)
+            sql = re.sub(r"(?im)^USE\s+futbol_scouting_db\s*;", lambda match: f"USE {quoted};", sql)
             for batch in re.split(r"^\s*GO\s*$", sql, flags=re.MULTILINE | re.IGNORECASE):
                 if batch.strip():
                     conn.execute(batch)

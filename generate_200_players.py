@@ -2,13 +2,9 @@ import pyodbc
 import random
 from datetime import date, timedelta
 
-conn_str = (
-    'DRIVER={ODBC Driver 17 for SQL Server};'
-    'SERVER=localhost\\SQLEXPRESS;'
-    'DATABASE=futbol_scouting_db;'
-    'Trusted_Connection=yes;'
-)
-conn = pyodbc.connect(conn_str)
+from database import get_db_connection
+
+conn = get_db_connection()
 cursor = conn.cursor()
 
 # Mevki ID'lerini al
