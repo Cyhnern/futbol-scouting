@@ -2,6 +2,8 @@
 
 {% block title %}Scout Listesi{% endblock %}
 
+{% from "macros.html" import score %}
+
 {% block content %}
 <div class="container my-5">
     <h2 class="text-center mb-4" style="color: #003366; border-bottom: 3px solid #f59e0b; padding-bottom: 10px;">
@@ -19,10 +21,10 @@
                     <p><strong>Uzmanlık:</strong> {{ scout.Uzmanlik_Alani or 'Belirtilmemiş' }}</p>
                     <p><strong>Takım:</strong> {{ scout.Takim_Adi or 'Atanmamış' }}</p>
                     <p><strong>Rapor Sayısı:</strong> {{ scout.Rapor_Sayisi }}</p>
-                    <p><strong>Ortalama Puan:</strong> <span class="badge-puan">{{ scout.Ortalama_Puan or '-' }}</span></p>
+                    <p><strong>Ortalama Puan:</strong> {{ score(scout.Ortalama_Puan) }}</p>
                 </div>
                 <div class="card-footer bg-light text-center">
-                    <a href="{{ url_for('scout_detay', scout_id=scout.scout_id) }}" class="btn btn-warning btn-sm w-100">🔍 Bulduğu Oyuncuları Gör</a>
+                    <a href="{{ url_for('scout_detay', scout_id=scout.scout_id) }}" class="btn btn-warning btn-sm w-100">🔍 Oyuncu Raporlarını Gör</a>
                 </div>
             </div>
         </div>

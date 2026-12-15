@@ -1,12 +1,24 @@
 ﻿from flask import Flask, render_template, request, redirect, url_for, flash
 import pyodbc
+from datetime import date
+
+
+def calculate_age(birth_date, today=None):
+    if birth_date is None:
+        return None
+    today = today or date.today()
+    return today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+
+
+AGE_SQL = "(DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) - CASE WHEN MONTH(o.Dogum_Tarihi) * 100 + DAY(o.Dogum_Tarihi) > MONTH(GETDATE()) * 100 + DAY(GETDATE()) THEN 1 ELSE 0 END)"
 
 app = Flask(__name__)
+app.jinja_env.filters['age'] = calculate_age
 app.secret_key = 'futbol_scouting_gizli_anahtar_2026'
 
 DB_CONFIG = {
     'driver': '{ODBC Driver 17 for SQL Server}',
-    'server': 'localhost\SQLEXPRESS',
+    'server': r'localhost\SQLEXPRESS',
     'database': 'futbol_scouting_db',
     'trusted_connection': 'yes'
 }
@@ -46,7 +58,8 @@ def index():
         cursor.execute("SELECT COUNT(*) AS toplam FROM Transfer_Hedefleri WHERE Durum = N'İzleniyor'")
         aktif_hedef = cursor.fetchone()[0]
         cursor.execute("""
-            SELECT TOP 5 o.oyuncu_id, o.Ad, o.Soyad, m.Mevki_Adi, o.Piyarsa_Degeri, o.Genel_Not
+            SELECT TOP 5 o.oyuncu_id, o.Ad, o.Soyad, m.Mevki_Adi, o.Piyarsa_Degeri,
+                   (SELECT AVG(sr.Puan) FROM Scout_Raporlari sr WHERE sr.oyuncu_id=o.oyuncu_id) AS Genel_Not
             FROM Oyuncular o
             JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
             ORDER BY o.oyuncu_id DESC
@@ -74,7 +87,7 @@ def oyuncular():
         query = """
             SELECT o.oyuncu_id, o.Ad, o.Soyad, o.Dogum_Tarihi,
                    m.Mevki_Adi, o.Piyarsa_Degeri, o.Sozlesme_Bitis,
-                   o.Genel_Not, t.Takim_Adi
+                   (SELECT AVG(sr.Puan) FROM Scout_Raporlari sr WHERE sr.oyuncu_id=o.oyuncu_id) AS Genel_Not, t.Takim_Adi
             FROM Oyuncular o
             JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
             JOIN Takimlar t ON o.Takim_id = t.takim_id
@@ -88,7 +101,7 @@ def oyuncular():
             query += " AND o.Piyarsa_Degeri <= ?"
             params.append(max_deger)
         if max_yas:
-            query += " AND DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) <= ?"
+            query += f" AND {AGE_SQL} <= ?"
             params.append(max_yas)
         query += " ORDER BY o.oyuncu_id"
         cursor.execute(query, params)
@@ -118,6 +131,10 @@ def oyuncu_detay(oyuncu_id):
         """, (oyuncu_id,))
         row = cursor.fetchone()
         oyuncu = row_to_dict(cursor, row)
+        if oyuncu:
+            oyuncu['Genel_Not'] = cursor.execute(
+                "SELECT AVG(Puan) FROM Scout_Raporlari WHERE oyuncu_id = ?", (oyuncu_id,)
+            ).fetchone()[0]
         if not oyuncu:
             flash('Oyuncu bulunamadı.', 'error')
             return redirect(url_for('oyuncular'))
@@ -192,13 +209,8 @@ def transfer_hedefleri():
     try:
         cursor = conn.cursor()
         cursor.execute("""
-            SELECT th.hedef_id, o.oyuncu_id, o.Ad, o.Soyad, m.Mevki_Adi,
-                   o.Piyarsa_Degeri, o.Sozlesme_Bitis, th.Onerilen_Bedel,
-                   th.Durum, th.Etiket, th.Eklenme_Tarihi
-            FROM Transfer_Hedefleri th
-            JOIN Oyuncular o ON th.oyuncu_id = o.oyuncu_id
-            JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
-            ORDER BY th.Eklenme_Tarihi DESC
+            SELECT * FROM v_transfer_hedefleri_detay
+            ORDER BY Eklenme_Tarihi DESC
         """)
         hedefler = rows_to_dicts(cursor, cursor.fetchall())
     finally:
@@ -215,9 +227,9 @@ def kritik_sorgu():
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
-        query = """
+        query = f"""
             SELECT o.oyuncu_id, o.Ad, o.Soyad,
-                   DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) AS Yas,
+                   {AGE_SQL} AS Yas,
                    m.Mevki_Adi, o.Piyarsa_Degeri, o.Sozlesme_Bitis,
                    ROUND(AVG(sr.Puan), 2) AS Scout_Ortalama_Puan
             FROM Oyuncular o
@@ -230,7 +242,7 @@ def kritik_sorgu():
             query += " AND m.Mevki_Adi = ?"
             params.append(secili_mevki)
         if max_yas:
-            query += " AND DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) <= ?"
+            query += f" AND {AGE_SQL} <= ?"
             params.append(int(max_yas))
         if max_deger:
             query += " AND o.Piyarsa_Degeri <= ?"
@@ -240,8 +252,6 @@ def kritik_sorgu():
                      m.Mevki_Adi, o.Piyarsa_Degeri, o.Sozlesme_Bitis
             ORDER BY Scout_Ortalama_Puan DESC
         """
-        # Scout raporu olmayanlar için NULL'u 0 yap
-        query = query.replace("ROUND(AVG(sr.Puan), 2) AS Scout_Ortalama_Puan", "ROUND(AVG(COALESCE(sr.Puan, 0)), 2) AS Scout_Ortalama_Puan")
         cursor.execute(query, params)
         sonuclar = rows_to_dicts(cursor, cursor.fetchall())
 

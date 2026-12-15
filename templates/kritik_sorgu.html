@@ -2,6 +2,8 @@
 
 {% block title %}Kritik Sorgu - Futbol Scouting{% endblock %}
 
+{% from "macros.html" import score %}
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2><i class="bi bi-search me-2"></i>Kritik Senaryo Sorgusu</h2>
@@ -30,12 +32,12 @@
             <div class="col-md-3">
                 <label class="form-label fw-bold">Max Yaş</label>
                 <input type="number" name="max_yas" class="form-control" placeholder="Örn: 23" value="{{ secili_max_yas or '' }}">
-                <div class="form-text">Belirtilen yaşın altında oyuncular</div>
+                <div class="form-text">Belirtilen yaş ve altındaki oyuncular</div>
             </div>
             <div class="col-md-3">
                 <label class="form-label fw-bold">Max Piyasa Değeri (€)</label>
                 <input type="number" name="max_deger" class="form-control" placeholder="Örn: 2000000" value="{{ secili_max_deger or '' }}">
-                <div class="form-text">Belirtilen değerin altında oyuncular</div>
+                <div class="form-text">Belirtilen değer ve altındaki oyuncular</div>
             </div>
             <div class="col-md-2 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary w-100">
@@ -87,7 +89,7 @@
                             <td>€ {{ "%.2f"|format(s.Piyarsa_Degeri) }}</td>
                             <td>{{ s.Sozlesme_Bitis.strftime('%d.%m.%Y') if s.Sozlesme_Bitis else '-' }}</td>
                             <td>
-                                <span class="badge-puan text-success">{{ "%.2f"|format(s.Scout_Ortalama_Puan or 0) }}</span>
+                                {{ score(s.Scout_Ortalama_Puan) }}
                             </td>
                             <td>
                                 <a href="{{ url_for('oyuncu_detay', oyuncu_id=s.oyuncu_id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>

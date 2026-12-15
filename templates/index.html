@@ -2,6 +2,8 @@
 
 {% block title %}Anasayfa{% endblock %}
 
+{% from "macros.html" import score %}
+
 {% block content %}
 <div class="row g-4 mb-4">
     <div class="col-md-3">
@@ -63,9 +65,7 @@
                                 <td><span class="badge bg-secondary">{{ o.Mevki_Adi }}</span></td>
                                 <td>{{ "%.2f"|format(o.Piyarsa_Degeri) }}</td>
                                 <td>
-                                    <span class="badge-puan text-{% if o.Genel_Not >= 8.5 %}success{% elif o.Genel_Not >= 7 %}warning{% else %}danger{% endif %}">
-                                        {{ "%.2f"|format(o.Genel_Not or 0) }}
-                                    </span>
+                                    {{ score(o.Genel_Not) }}
                                 </td>
                             </tr>
                             {% endfor %}

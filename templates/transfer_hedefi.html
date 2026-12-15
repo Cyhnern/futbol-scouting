@@ -36,9 +36,9 @@
                         <td><span class="badge bg-secondary">{{ h.Mevki_Adi }}</span></td>
                         <td>€ {{ "%.2f"|format(h.Piyarsa_Degeri) }}</td>
                         <td>{{ h.Sozlesme_Bitis.strftime('%d.%m.%Y') if h.Sozlesme_Bitis else '-' }}</td>
-                        <td>€ {{ "%.2f"|format(h.Onerilen_Bedel) if h.Onerilen_Bedel else '-' }}</td>
+                        <td>€ {{ "%.2f"|format(h.Onerilen_Bedel) if h.Onerilen_Bedel is not none else '-' }}</td>
                         <td>
-                            <span class="badge bg-{% if h.Durum == 'Anlaşıldı' %}success{% elif h.Durum == 'Teklif Yapıldı' %}warning{% else %}primary{% endif %}">
+                            <span class="badge bg-{% if h.Durum == 'Anlaşıldı' %}success{% elif h.Durum == 'Teklif Yapıldı' %}warning{% elif h.Durum == 'Vazgeçildi' %}secondary{% elif h.Durum == 'İzleniyor' %}primary{% else %}dark{% endif %}">
                                 {{ h.Durum }}
                             </span>
                         </td>

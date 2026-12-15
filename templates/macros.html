@@ -1,0 +1,3 @@
+{% macro score(value) -%}
+{% if value is none %}<span class="text-muted">Rapor yok</span>{% else %}<span class="badge-puan text-{{ 'success' if value >= 8.5 else 'warning' if value >= 7 else 'danger' }}">{{ "%.2f"|format(value) }}</span>{% endif %}
+{%- endmacro %}

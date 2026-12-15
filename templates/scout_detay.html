@@ -2,6 +2,8 @@
 
 {% block title %}Scout Detay - {{ scout.Ad }} {{ scout.Soyad }}{% endblock %}
 
+{% from "macros.html" import score %}
+
 {% block content %}
 <div class="container my-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -28,7 +30,7 @@
         </div>
     </div>
 
-    <h5 style="color: #003366;">📋 Bu Scout'un Bulduğu Oyuncular</h5>
+    <h5 style="color: #003366;">📋 Bu Scout'un Oyuncu Raporları</h5>
 
     {% if oyuncular|length > 0 %}
     <div class="table-responsive">
@@ -51,9 +53,9 @@
                         <a href="{{ url_for('oyuncu_detay', oyuncu_id=o.oyuncu_id) }}">{{ o.Ad }} {{ o.Soyad }}</a>
                     </td>
                     <td>{{ o.Mevki_Adi }}</td>
-                    <td><span class="badge bg-warning text-dark">{{ o.Puan }}</span></td>
+                    <td>{{ score(o.Puan) }}</td>
                     <td>{{ o.Rapor_Tarihi }}</td>
-                    <td>{{ o.Teknik_Yorum[:50] }}{% if o.Teknik_Yorum|length > 50 %}...{% endif %}</td>
+                    <td>{{ (o.Teknik_Yorum or '')[:50] }}{% if (o.Teknik_Yorum or '')|length > 50 %}...{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -61,7 +63,7 @@
     </div>
     {% else %}
     <div class="alert alert-info">
-        Bu scout henüz hiç oyuncu bulmamış veya rapor eklememiş.
+        Bu scout henüz rapor eklememiş.
     </div>
     {% endif %}
 </div>
