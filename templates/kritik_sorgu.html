@@ -65,7 +65,7 @@
                 <table class="table table-hover align-middle">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th>Sıra</th>
                             <th>Ad Soyad</th>
                             <th>Yaş</th>
                             <th>Mevki</th>
@@ -78,7 +78,7 @@
                     <tbody>
                         {% for s in sonuclar %}
                         <tr>
-                            <td>{{ s.oyuncu_id }}</td>
+                            <td>{{ loop.index }}</td>
                             <td>
                                 <a href="{{ url_for('oyuncu_detay', oyuncu_id=s.oyuncu_id) }}" class="text-decoration-none fw-bold">
                                     {{ s.Ad }} {{ s.Soyad }}

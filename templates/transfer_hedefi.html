@@ -17,7 +17,7 @@
             <table class="table table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        <th>Sıra</th>
                         <th>Oyuncu</th>
                         <th>Mevki</th>
                         <th>Piyasa Değeri</th>
@@ -31,7 +31,7 @@
                 <tbody>
                     {% for h in hedefler %}
                     <tr>
-                        <td>{{ h.hedef_id }}</td>
+                        <td>{{ loop.index }}</td>
                         <td>{{ h.Ad }} {{ h.Soyad }}</td>
                         <td><span class="badge bg-secondary">{{ h.Mevki_Adi }}</span></td>
                         <td>€ {{ "%.2f"|format(h.Piyarsa_Degeri) }}</td>
