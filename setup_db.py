@@ -1,61 +1,55 @@
+"""İlk kurulum: veritabanı zaten varsa hiçbir veriyi değiştirmeden durur."""
+from pathlib import Path
+import re
 import pyodbc
-import os
+from app import DB_CONFIG, get_db_connection
 
-BASE = r"C:\Users\Ceyhun\OneDrive\Masaüstü\veritabanilab\DATABASE"
-
-FILES = [
-    "01_create_database.sql",
-    "02_insert_seed_data.sql",
-    "03_create_indexes.sql",
-    "04_create_views.sql",
-    "05_stored_procedures.sql",
-    "06_triggers.sql",
-]
-
-conn_str = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=localhost\\SQLEXPRESS;"
-    "DATABASE=master;"
-    "Trusted_Connection=yes;"
+FILES = (
+    "01_create_database.sql", "02_insert_seed_data.sql", "03_create_indexes.sql",
+    "04_create_views.sql", "05_stored_procedures.sql", "06_triggers.sql",
 )
 
-conn = pyodbc.connect(conn_str)
-conn.autocommit = True
-cursor = conn.cursor()
 
-# Veritabani varsa sil ve yeniden olustur
-cursor.execute("IF DB_ID('futbol_scouting_db') IS NOT NULL DROP DATABASE futbol_scouting_db")
-print("Eski veritabani silindi (varsa).")
+def setup_database():
+    here = Path(__file__).resolve().parent
+    base = here / "DATABASE" if (here / "DATABASE").is_dir() else here.parent / "DATABASE"
+    # Dosyaların tamamını bağlantı kurmadan önce doğrula.
+    scripts = [(name, (base / name).read_text(encoding="utf-8-sig")) for name in FILES]
+    master = pyodbc.connect(
+        f"DRIVER={DB_CONFIG['driver']};SERVER={DB_CONFIG['server']};"
+        f"DATABASE=master;Trusted_Connection={DB_CONFIG['trusted_connection']};",
+        autocommit=True, timeout=10,
+    )
+    database = DB_CONFIG["database"]
+    try:
+        if master.execute("SELECT DB_ID(?)", database).fetchone()[0] is not None:
+            print(f"{database} zaten mevcut. Veriler degistirilmedi.")
+            print("Uygulamayi baslatin; etiket guncellemesi icin: python update_labels.py")
+            return
+        # Veritabanı adını SQL identifier olarak kaçır.
+        quoted = "[" + database.replace("]", "]]") + "]"
+        master.execute(f"CREATE DATABASE {quoted}")
+    finally:
+        master.close()
 
-cursor.execute("CREATE DATABASE futbol_scouting_db")
-print("Yeni veritabani olusturuldu: futbol_scouting_db")
+    conn = get_db_connection()
+    try:
+        for name, sql in scripts:
+            # SQL dosyaları sabit proje veritabanını kullanır; ayarla eşleştir.
+            sql = re.sub(r"(?im)^USE\s+futbol_scouting_db\s*;", f"USE {quoted};", sql)
+            for batch in re.split(r"^\s*GO\s*$", sql, flags=re.MULTILINE | re.IGNORECASE):
+                if batch.strip():
+                    conn.execute(batch)
+            print(f"Hazir: {name}")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        print("Kurulum tamamlanamadi; tablo/veri islemleri geri alindi. Olusturulan veritabani kalabilir.")
+        raise
+    finally:
+        conn.close()
+    print(f"Kurulum tamamlandi: {DB_CONFIG['server']} / {database}")
 
-# Veritabani ile baglanti kur
-conn.close()
-conn_str_db = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=localhost\\SQLEXPRESS;"
-    "DATABASE=futbol_scouting_db;"
-    "Trusted_Connection=yes;"
-)
-conn = pyodbc.connect(conn_str_db)
-conn.autocommit = True
-cursor = conn.cursor()
 
-for fname in FILES:
-    path = os.path.join(BASE, fname)
-    print(f"Calistiriliyor: {fname}")
-    with open(path, "r", encoding="utf-8") as f:
-        sql = f.read()
-
-    batches = [b.strip() for b in sql.split("GO") if b.strip()]
-    for batch in batches:
-        cursor.execute(batch)
-
-    print(f"Tamamlandi: {fname}")
-
-cursor.close()
-conn.close()
-print("\nTum SQL dosyalari basariyla calistirildi!")
-print("Veritabani: futbol_scouting_db")
-print("Sunucu: localhost\\SQLEXPRESS")
+if __name__ == "__main__":
+    setup_database()
