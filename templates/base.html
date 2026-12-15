@@ -3,61 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Futbol Scouting Sistemi{% endblock %}</title>
+    <meta name="theme-color" content="#101d38">
+    <title>{% block title %}Futbol Scouting{% endblock %} · Scout Ofisi</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body { background-color: #f8f9fa; }
-        .navbar { background: linear-gradient(135deg, #1e3a8a 0%, #152c6b 100%); border-bottom: 4px solid #f59e0b; }
-        .navbar-brand { font-weight: bold; font-size: 1.25rem; color: #fbbf24 !important; }
-        .card { border: 1px solid #dee2e6; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .table th { font-weight: 600; color: #1e3a8a; background-color: #f8f9fa; border-top: 2px solid #f59e0b; }
-        .btn-primary { background-color: #f59e0b; border: none; color: #1e3a8a; font-weight: 600; }
-        .btn-primary:hover { background-color: #fbbf24; color: #1e3a8a; }
-        .btn-success { background-color: #1e3a8a; border: none; color: #fbbf24; font-weight: 600; }
-        .btn-success:hover { background-color: #152c6b; color: #fbbf24; }
-        .text-warning { color: #f59e0b !important; }
-        .border-warning { border-color: #f59e0b !important; }
-        .bg-warning-subtle { background-color: #fef3c7 !important; }
-        .badge-puan { font-size: 1.1rem; font-weight: bold; }
-    </style>
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
-        <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">
-                <i class="bi bi-futbol"></i> Futbol Scouting & Transfer Yönetim
-            </a>
-            <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="{{ url_for('index') }}"><i class="bi bi-house"></i> Anasayfa</a>
-                <a class="nav-link" href="{{ url_for('oyuncular') }}"><i class="bi bi-people"></i> Oyuncular</a>
-                <a class="nav-link" href="{{ url_for('rapor_ekle') }}"><i class="bi bi-file-earmark-person"></i> Rapor Ekle</a>
-                <a class="nav-link" href="{{ url_for('transfer_hedefleri') }}"><i class="bi bi-arrow-right-circle"></i> Transfer Hedefleri</a>
-                <a class="nav-link" href="{{ url_for('kritik_sorgu') }}"><i class="bi bi-search"></i> Kritik Sorgu</a>
-                <a class="nav-link" href="{{ url_for('scoutlar') }}"><i class="bi bi-person-badge"></i> Scoutlar</a>
-            </div>
-        </div>
+{% set sections = {
+'index': ('Genel bakış', 'Kulübün radarındaki her şey.', 'Oyuncu havuzunu, scout ekibini ve transfer planlarını tek yerden takip et.'),
+'oyuncular': ('Oyuncu havuzu', 'Bir sonraki yeteneği keşfet.', 'Oyuncuları incele, performanslarını karşılaştır ve aradığın profili bul.'),
+'oyuncu_detay': ('Oyuncu profili', 'Detaylar fark yaratır.', 'Oyuncunun profilini, scout değerlendirmelerini ve maç performansını incele.'),
+'scoutlar': ('Scout ekibi', 'Sahadaki gözlerin.', 'Ekibin uzmanlık alanlarını ve oyuncu değerlendirmelerini takip et.'),
+'scout_detay': ('Scout profili', 'Sahadan gelen değerlendirmeler.', 'Scout raporlarını ve gözlemlenen oyuncuları bir arada incele.'),
+'rapor_ekle': ('Scout raporları', 'Gözlemini kayda geçir.', 'Bir sonraki transfer kararını daha güçlü verilerle destekle.'),
+'transfer_hedefleri': ('Transfer planlaması', 'Doğru oyuncu. Doğru hamle.', 'Transfer listesini oluştur, hedeflerini belirle ve fırsatları takip et.'),
+'kritik_sorgu': ('Oyuncu analizi', 'Aradığın profili bul.', 'Mevki, yaş ve piyasa değerine göre oyuncu havuzunu daralt.'),
+'ozel_sorgu': ('Sorgu çalışma alanı', 'Verilere daha yakından bak.', 'Veritabanı sorgularını çalıştır ve sonuçları incele.')
+} %}
+{% set page = sections.get(request.endpoint, sections['index']) %}
+<a class="skip-link" href="#main-content">İçeriğe geç</a>
+<aside class="sidebar" id="sidebar" aria-label="Ana gezinme">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark"><i class="bi bi-shield-shaded" aria-hidden="true"></i></span><span>SCOUT<span class="brand-sub">FUTBOL OPERASYONLARI</span></span></a>
+    <div class="workspace"><span class="workspace-icon"><i class="bi bi-building" aria-hidden="true"></i></span><div>Kulüp çalışma alanı<small>Scouting & transfer yönetimi</small></div></div>
+    <div class="nav-caption">ÇALIŞMA ALANI</div>
+    <nav class="side-nav">
+    {% for endpoint, icon, label, related in [
+      ('index','grid-1x2','Genel Bakış',[]),
+      ('oyuncular','people','Oyuncu Havuzu',['oyuncu_detay']),
+      ('scoutlar','binoculars','Scout Ekibi',['scout_detay']),
+      ('transfer_hedefleri','arrow-left-right','Transfer Hedefleri',[]),
+      ('kritik_sorgu','sliders','Oyuncu Analizi',[]),
+      ('rapor_ekle','file-earmark-plus','Rapor Ekle',[])] %}
+        {% set active = request.endpoint == endpoint or request.endpoint in related %}
+        <a href="{{ url_for(endpoint) }}" class="side-link {{ 'active' if active }}" {% if active %}aria-current="page"{% endif %}><i class="bi bi-{{ icon }}" aria-hidden="true"></i>{{ label }}{% if active %}<span class="nav-dot"></span>{% endif %}</a>
+    {% endfor %}
     </nav>
-
-    <div class="container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
+    <div class="sidebar-bottom"><div class="sidebar-note"><i class="bi bi-bullseye" aria-hidden="true"></i><strong>Bir adım önde ol.</strong><p>İyi bir transfer, doğru bir gözlemle başlar.</p><a href="{{ url_for('kritik_sorgu') }}">Oyuncuları keşfet <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div><div class="sidebar-footer"><span class="small-mark">SO</span><div>Scout Ofisi<small>Veritabanı projesi</small></div></div></div>
+</aside>
+<button class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Menüyü kapat" hidden></button>
+<div class="app-shell">
+    <header class="topbar"><div class="d-flex align-items-center gap-3"><button class="menu-toggle btn btn-outline-secondary" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Menüyü aç"><i class="bi bi-list" aria-hidden="true"></i></button><span class="breadcrumb-label">Çalışma alanı <i class="bi bi-chevron-right" aria-hidden="true"></i> <strong>{{ page[0] }}</strong></span></div><span class="workspace-status"><span></span>Yerel çalışma alanı</span></header>
+    <main id="main-content" class="main-content">
+        <div class="page-heading"><div><span class="eyebrow">SCOUTING & TRANSFER</span><h1>{{ page[1] }}</h1><p>{{ page[2] }}</p></div>{% if request.endpoint != 'rapor_ekle' %}<a href="{{ url_for('rapor_ekle') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Yeni Rapor</a>{% endif %}</div>
+        {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="status">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bildirimi kapat"></button></div>{% endfor %}{% endwith %}
         {% block content %}{% endblock %}
-    </div>
-
-    <footer class="text-center text-muted mt-5 py-4 border-top">
-        <small>&copy; 2026 Futbol Scouting & Transfer Yönetim Sistemi - Veritabanı Dersi Projesi</small>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <footer class="app-footer"><span>SCOUT <span class="footer-divider">/</span> Futbol Operasyonları</span><span>Keşfet. Değerlendir. Planla.</span></footer>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </body>
 </html>

@@ -5,17 +5,13 @@
 {% from "macros.html" import score %}
 
 {% block content %}
-<div class="container my-5">
-    <h2 class="text-center mb-4" style="color: #003366; border-bottom: 3px solid #f59e0b; padding-bottom: 10px;">
-        👁️ Scout Ekibi
-    </h2>
-    
+<div>
     <div class="row g-4">
         {% for scout in scoutlar %}
         <div class="col-md-6 col-lg-4">
-            <div class="card scout-card h-100 shadow-sm">
+            <div class="card scout-card h-100">
                 <div class="card-header bg-dark text-white text-center">
-                    <h5 class="mb-0">{{ scout.Ad }} {{ scout.Soyad }}</h5>
+                    <span class="scout-avatar" aria-hidden="true">{{ scout.Ad[0] }}{{ scout.Soyad[0] }}</span><h5 class="mb-0">{{ scout.Ad }} {{ scout.Soyad }}</h5>
                 </div>
                 <div class="card-body">
                     <p><strong>Uzmanlık:</strong> {{ scout.Uzmanlik_Alani or 'Belirtilmemiş' }}</p>
@@ -24,10 +20,11 @@
                     <p><strong>Ortalama Puan:</strong> {{ score(scout.Ortalama_Puan) }}</p>
                 </div>
                 <div class="card-footer bg-light text-center">
-                    <a href="{{ url_for('scout_detay', scout_id=scout.scout_id) }}" class="btn btn-warning btn-sm w-100">🔍 Oyuncu Raporlarını Gör</a>
+                    <a href="{{ url_for('scout_detay', scout_id=scout.scout_id) }}" class="btn btn-warning btn-sm w-100">Oyuncu Raporlarını Gör <i class="bi bi-arrow-up-right ms-2" aria-hidden="true"></i></a>
                 </div>
             </div>
         </div>
+        {% else %}<div class="empty-state"><i class="bi bi-binoculars" aria-hidden="true"></i><p>Henüz bir scout kaydı bulunmuyor.</p></div>
         {% endfor %}
     </div>
 </div>

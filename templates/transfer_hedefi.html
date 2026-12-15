@@ -3,10 +3,6 @@
 {% block title %}Transfer Hedefleri{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="bi bi-arrow-right-circle me-2"></i>Transfer Hedefleri</h2>
-</div>
-
 <div class="card mb-4">
     <div class="card-header"><h5 class="mb-0">Transfer Hedefi Ekle</h5></div>
     <div class="card-body">
@@ -38,9 +34,9 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card table-card">
     <div class="card-header">
-        <h5 class="mb-0">Transfer Öncelik Listesi</h5>
+        <h5 class="mb-0">Transfer Öncelik Listesi <span class="badge bg-secondary ms-2">{{ hedefler|length }}</span></h5>
     </div>
     <div class="card-body">
         {% if hedefler %}
@@ -66,9 +62,9 @@
                         <td>{{ loop.index }}</td>
                         <td><a href="{{ url_for('oyuncu_detay', oyuncu_id=h.oyuncu_id) }}">{{ h.Ad }} {{ h.Soyad }}</a></td>
                         <td><span class="badge bg-secondary">{{ h.Mevki_Adi }}</span></td>
-                        <td>€ {{ "%.2f"|format(h.Piyarsa_Degeri) }}</td>
+                        <td>€ {{ "{:,.2f}".format(h.Piyarsa_Degeri) }}</td>
                         <td>{{ h.Sozlesme_Bitis.strftime('%d.%m.%Y') if h.Sozlesme_Bitis else '-' }}</td>
-                        <td>€ {{ "%.2f"|format(h.Onerilen_Bedel) if h.Onerilen_Bedel is not none else '-' }}</td>
+                        <td>€ {{ "{:,.2f}".format(h.Onerilen_Bedel) if h.Onerilen_Bedel is not none else '-' }}</td>
                         <td>
                             <span class="badge bg-{% if h.Durum == 'Anlaşıldı' %}success{% elif h.Durum == 'Teklif Yapıldı' %}warning{% elif h.Durum == 'Vazgeçildi' %}secondary{% elif h.Durum == 'İzleniyor' %}primary{% else %}dark{% endif %}">
                                 {{ h.Durum }}

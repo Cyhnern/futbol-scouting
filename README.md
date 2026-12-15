@@ -124,7 +124,7 @@ Kontrol için oyuncu listesini, oyuncu detayını, scout listesini ve transfer h
 
 ### Transfer hedeflerine oyuncu ekleme ve çıkarma
 
-1. Üst menüden **Transfer Hedefleri** sayfasını açın.
+1. Menüden **Transfer Hedefleri** sayfasını açın.
 2. **Transfer Hedefi Ekle** formundan bir oyuncu seçin. Listede yalnızca henüz hedef olmayan oyuncular görünür.
 3. İsterseniz önerilen bedeli (€) ve en fazla 100 karakterlik bir etiketi girin. Bedel boş bırakılabilir; `0` geçerlidir, negatif değer kabul edilmez ve en fazla iki ondalık basamak kullanılabilir.
 4. **Hedeflere Ekle** düğmesine basın. Oyuncu `İzleniyor` durumuyla kaydedilir; aynı oyuncu tekrar eklenmez.
@@ -201,6 +201,12 @@ Sanal ortam (`.venv`), yerel şifreler, `__pycache__`, `.bak`, `.mdf` ve `.ldf` 
 | Bazı oyuncularda “Rapor yok” | Scout raporu olmayan oyuncular için normaldir; rapor ekleyebilirsiniz. |
 | Filtre sonucunda az/hiç oyuncu yok | Veriler ve tarihler filtreleri karşılamıyor olabilir; daha geniş filtre deneyin. |
 
+## Arayüz ve tema
+
+Arayüz sarı ve lacivert bir tasarım kullanır. Sol menüde aktif sayfa vurgulanır; dar ekranlarda menü düğmesiyle açılır. Oyuncu tabloları küçük ekranlarda kendi içinde yatay kaydırılır. Oyuncu Havuzu sayfasında mevki, yaş ve piyasa değeri filtreleri bulunur.
+
+Tema `static/css/app.css`, mobil menü `static/js/app.js`, ortak sayfa düzeni `templates/base.html` dosyasındadır. Yeni bir Node.js kurulumu veya derleme adımı gerekmez. Tasarım güncellemesinden sonra tarayıcıda **Ctrl+F5** ile yenileyin. Bootstrap ve ikonlar için internet bağlantısı gerekir.
+
 ## 10. Kontroller ve dosya yapısı
 
 Veritabanı gerektirmeyen kontroller:
@@ -229,6 +235,7 @@ futbol-scouting/
 ├── generate_200_players.py    # Mevcutlara 200 oyuncu daha ekler
 ├── DATABASE/                  # İlk kurulum için altı SQL dosyası
 ├── QUERIES/                   # Kritik sol bek sorgusu
+├── static/                    # Ortak CSS teması ve mobil menü JavaScript dosyası
 ├── templates/                 # HTML sayfaları
 └── tests/                     # Mantık ve bağlantı kontrolleri
 ```

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "project": {
+    "name": "futbol-scouting",
+    "productType": "Football scouting and transfer management dashboard",
+    "stack": [
+      "Python",
+      "Flask",
+      "Jinja2",
+      "Bootstrap 5",
+      "CSS",
+      "JavaScript"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "static/css/app.css"
+    ],
+    "components": [
+      "templates/base.html",
+      "templates/macros.html"
+    ],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light",
+    "colors": {
+      "navy": "#101d38",
+      "yellow": "#f4ca42",
+      "canvas": "#f5f6fa",
+      "ink": "#19273e",
+      "muted": "#69768a"
+    },
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "comfortable"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [
+      "Bootstrap 5 forms, tables, cards, alerts",
+      "Jinja2 template inheritance",
+      "Shared score macro"
+    ],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "Preserve Flask endpoints and SQL Server behavior",
+      "Use Turkish UI copy",
+      "Support keyboard navigation and mobile screens"
+    ],
+    "avoid": [
+      "Decorative gradients",
+      "Fabricated analytics",
+      "New frontend build dependencies"
+    ]
+  },
+  "decisions": [
+    "User requested a professional navy and yellow design on 2026-12-15. Use a fixed navy sidebar, yellow primary actions, white data surfaces and muted gray canvas.",
+    "Keep performance score colors semantic: green, amber and red.",
+    "Reuse Bootstrap 5 primitives and existing Jinja templates; hosted 21st search required authentication and supplied no components."
+  ],
+  "evidence": [],
+  "generatedAt": "2026-12-15T14:11:00.043Z"
+}

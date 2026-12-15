@@ -1,15 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Kritik Sorgu - Futbol Scouting{% endblock %}
+{% block title %}Oyuncu Analizi - Futbol Scouting{% endblock %}
 
 {% from "macros.html" import score %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="bi bi-search me-2"></i>Kritik Senaryo Sorgusu</h2>
-    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Geri Dön</a>
-</div>
-
 <!-- Filtre Formu -->
 <div class="card border-warning mb-4">
     <div class="card-header bg-warning-subtle text-dark fw-bold">
@@ -18,8 +13,8 @@
     <div class="card-body">
         <form method="GET" action="{{ url_for('kritik_sorgu') }}" class="row g-3">
             <div class="col-md-4">
-                <label class="form-label fw-bold">Mevki Seçin</label>
-                <select name="mevki" class="form-select">
+                <label for="analiz-mevki" class="form-label fw-bold">Mevki Seçin</label>
+                <select id="analiz-mevki" name="mevki" class="form-select">
                     <option value="" {% if not secili_mevki %}selected{% endif %}>Tüm Mevkiler</option>
                     {% for mevki in mevkiler %}
                     <option value="{{ mevki.Mevki_Adi }}" {% if secili_mevki == mevki.Mevki_Adi %}selected{% endif %}>
@@ -30,13 +25,13 @@
                 <div class="form-text">Örn: Sol Bek, Santrafor, Kaleci vb.</div>
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-bold">Max Yaş</label>
-                <input type="number" name="max_yas" class="form-control" placeholder="Örn: 23" value="{{ secili_max_yas or '' }}">
+                <label for="analiz-yas" class="form-label fw-bold">Max Yaş</label>
+                <input type="number" id="analiz-yas" min="0" name="max_yas" class="form-control" placeholder="Örn: 23" value="{{ secili_max_yas or '' }}">
                 <div class="form-text">Belirtilen yaş ve altındaki oyuncular</div>
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-bold">Max Piyasa Değeri (€)</label>
-                <input type="number" name="max_deger" class="form-control" placeholder="Örn: 2000000" value="{{ secili_max_deger or '' }}">
+                <label for="analiz-deger" class="form-label fw-bold">Max Piyasa Değeri (€)</label>
+                <input type="number" id="analiz-deger" min="0" name="max_deger" class="form-control" placeholder="Örn: 2000000" value="{{ secili_max_deger or '' }}">
                 <div class="form-text">Belirtilen değer ve altındaki oyuncular</div>
             </div>
             <div class="col-md-2 d-flex align-items-end">
@@ -56,7 +51,7 @@
     </div>
 
     {% if sonuclar %}
-    <div class="card">
+    <div class="card table-card">
         <div class="card-header">
             <h5 class="mb-0">Eşleşen Oyuncular</h5>
         </div>
@@ -86,7 +81,7 @@
                             </td>
                             <td>{{ s.Yas }}</td>
                             <td><span class="badge bg-secondary">{{ s.Mevki_Adi }}</span></td>
-                            <td>€ {{ "%.2f"|format(s.Piyarsa_Degeri) }}</td>
+                            <td>€ {{ "{:,.2f}".format(s.Piyarsa_Degeri) }}</td>
                             <td>{{ s.Sozlesme_Bitis.strftime('%d.%m.%Y') if s.Sozlesme_Bitis else '-' }}</td>
                             <td>
                                 {{ score(s.Scout_Ortalama_Puan) }}

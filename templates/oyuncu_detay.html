@@ -26,7 +26,7 @@
                     <li class="list-group-item"><strong>Yaş:</strong> {{ oyuncu.Dogum_Tarihi|age if oyuncu.Dogum_Tarihi else '-' }}</li>
                     <li class="list-group-item"><strong>Boy:</strong> {{ oyuncu.Boy }} m</li>
                     <li class="list-group-item"><strong>Kilo:</strong> {{ oyuncu.Kilo }} kg</li>
-                    <li class="list-group-item"><strong>Piyasa Değeri:</strong> € {{ "%.2f"|format(oyuncu.Piyarsa_Degeri) }}</li>
+                    <li class="list-group-item"><strong>Piyasa Değeri:</strong> € {{ "{:,.2f}".format(oyuncu.Piyarsa_Degeri) }}</li>
                     <li class="list-group-item"><strong>Sözleşme Bitiş:</strong> {{ oyuncu.Sozlesme_Bitis.strftime('%d.%m.%Y') if oyuncu.Sozlesme_Bitis else '-' }}</li>
                     <li class="list-group-item"><strong>Genel Not:</strong>
                         {{ score(oyuncu.Genel_Not) }}

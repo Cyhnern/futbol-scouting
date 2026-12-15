@@ -5,11 +5,11 @@
 {% from "macros.html" import score %}
 
 {% block content %}
-<div class="container my-5">
+<div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 style="color: #003366; border-bottom: 3px solid #f59e0b; padding-bottom: 10px;">
-                👁️ {{ scout.Ad }} {{ scout.Soyad }}
+            <h2>
+                {{ scout.Ad }} {{ scout.Soyad }}
             </h2>
         </div>
         <a href="{{ url_for('scoutlar') }}" class="btn btn-secondary">
@@ -30,7 +30,7 @@
         </div>
     </div>
 
-    <h5 style="color: #003366;">📋 Bu Scout'un Oyuncu Raporları</h5>
+    <h5>Bu Scout'un Oyuncu Raporları</h5>
 
     {% if oyuncular|length > 0 %}
     <div class="table-responsive">

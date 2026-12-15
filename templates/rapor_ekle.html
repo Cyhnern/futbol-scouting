@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-12 report-form">
         <div class="card">
             <div class="card-header bg-dark text-white">
                 <h5 class="mb-0"><i class="bi bi-file-earmark-person me-2"></i>Yeni Scout Raporu Ekle</h5>
@@ -12,8 +12,8 @@
             <div class="card-body">
                 <form method="POST" action="{{ url_for('rapor_ekle') }}">
                     <div class="mb-3">
-                        <label class="form-label">Scout <span class="text-danger">*</span></label>
-                        <select name="scout_id" class="form-select" required>
+                        <label for="rapor-scout_id" class="form-label">Scout <span class="text-danger">*</span></label>
+                        <select id="rapor-scout_id" name="scout_id" class="form-select" required>
                             <option value="">Scout seçin</option>
                             {% for s in scoutlar %}
                             <option value="{{ s.scout_id }}">{{ s.Ad }} {{ s.Soyad }}</option>
@@ -22,8 +22,8 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Oyuncu <span class="text-danger">*</span></label>
-                        <select name="oyuncu_id" class="form-select" required>
+                        <label for="rapor-oyuncu_id" class="form-label">Oyuncu <span class="text-danger">*</span></label>
+                        <select id="rapor-oyuncu_id" name="oyuncu_id" class="form-select" required>
                             <option value="">Oyuncu seçin</option>
                             {% for o in oyuncular %}
                             <option value="{{ o.oyuncu_id }}">{{ o.Ad }} {{ o.Soyad }}</option>
@@ -32,18 +32,18 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Puan (1-10) <span class="text-danger">*</span></label>
-                        <input type="number" name="puan" class="form-control" min="1" max="10" step="0.1" required>
+                        <label for="rapor-puan" class="form-label">Puan (1-10) <span class="text-danger">*</span></label>
+                        <input type="number" id="rapor-puan" name="puan" class="form-control" min="1" max="10" step="0.1" required>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Teknik Yorum</label>
-                        <textarea name="teknik_yorum" class="form-control" rows="3"></textarea>
+                        <label for="rapor-teknik_yorum" class="form-label">Teknik Yorum</label>
+                        <textarea id="rapor-teknik_yorum" name="teknik_yorum" class="form-control" rows="3"></textarea>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Mental Yorum</label>
-                        <textarea name="mental_yorum" class="form-control" rows="3"></textarea>
+                        <label for="rapor-mental_yorum" class="form-label">Mental Yorum</label>
+                        <textarea id="rapor-mental_yorum" name="mental_yorum" class="form-control" rows="3"></textarea>
                     </div>
 
                     <div class="d-grid gap-2">

@@ -1,82 +1,32 @@
 {% extends "base.html" %}
-
-{% block title %}Anasayfa{% endblock %}
-
+{% block title %}Genel Bakış{% endblock %}
 {% from "macros.html" import score %}
-
 {% block content %}
-<div class="row g-4 mb-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-people me-2"></i>Toplam Oyuncu</h5>
-                <h2 class="display-4">{{ toplam_oyuncu }}</h2>
-            </div>
+<section class="stats-grid" aria-label="Kulüp istatistikleri">
+    {% for label, value, icon, caption, featured in [
+        ('Oyuncu havuzu', toplam_oyuncu, 'people', 'Takip edilen oyuncular', false),
+        ('Takımlar', toplam_takim, 'shield', 'Oyuncuların mevcut kulüpleri', false),
+        ('Scout ekibi', toplam_scout, 'binoculars', 'Sahadaki değerlendirme ekibi', false),
+        ('Aktif hedefler', aktif_hedef, 'bullseye', 'İzleniyor durumundaki hedefler', true)] %}
+    <article class="stat-card {{ 'featured' if featured }}"><div class="stat-top"><span>{{ label }}</span><span class="stat-icon"><i class="bi bi-{{ icon }}" aria-hidden="true"></i></span></div><div class="stat-value">{{ value }}</div><div class="stat-caption">{{ caption }}</div></article>
+    {% endfor %}
+</section>
+<div class="dashboard-columns">
+    <section class="card table-card">
+        <div class="card-header"><div><h5 class="mb-1">Oyuncu radarına yeni eklenenler</h5><span class="section-note">Oyuncu havuzundaki son 5 kayıt</span></div><a href="{{ url_for('oyuncular') }}" class="section-link">Tümünü gör <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+        <div class="card-body">
+        {% if son_oyuncular %}
+            <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Oyuncu</th><th>Mevki</th><th>Piyasa değeri</th><th>Scout puanı</th></tr></thead><tbody>
+            {% for o in son_oyuncular %}
+                <tr><td><div class="player-identity"><span class="player-avatar" aria-hidden="true">{{ o.Ad[0] }}{{ o.Soyad[0] }}</span><a href="{{ url_for('oyuncu_detay', oyuncu_id=o.oyuncu_id) }}">{{ o.Ad }} {{ o.Soyad }}<small>Oyuncu profilini incele</small></a></div></td><td><span class="badge bg-secondary">{{ o.Mevki_Adi }}</span></td><td>€ {{ "{:,.0f}".format(o.Piyarsa_Degeri) }}</td><td>{{ score(o.Genel_Not) }}</td></tr>
+            {% endfor %}
+            </tbody></table></div>
+        {% else %}<div class="empty-state"><i class="bi bi-people" aria-hidden="true"></i><p>Oyuncu havuzunda henüz kayıt yok.</p></div>{% endif %}
         </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-building me-2"></i>Toplam Takım</h5>
-                <h2 class="display-4">{{ toplam_takim }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-person-badge me-2"></i>Toplam Scout</h5>
-                <h2 class="display-4">{{ toplam_scout }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-dark">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-arrow-right-circle me-2"></i>Aktif Transfer Hedefi</h5>
-                <h2 class="display-4">{{ aktif_hedef }}</h2>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Son Eklenen Oyuncular</h5>
-            </div>
-            <div class="card-body">
-                {% if son_oyuncular %}
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Ad Soyad</th>
-                                <th>Mevki</th>
-                                <th>Piyasa Değeri (€)</th>
-                                <th>Genel Not</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for o in son_oyuncular %}
-                            <tr>
-                                <td><a href="{{ url_for('oyuncu_detay', oyuncu_id=o.oyuncu_id) }}">{{ o.Ad }} {{ o.Soyad }}</a></td>
-                                <td><span class="badge bg-secondary">{{ o.Mevki_Adi }}</span></td>
-                                <td>{{ "%.2f"|format(o.Piyarsa_Degeri) }}</td>
-                                <td>
-                                    {{ score(o.Genel_Not) }}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <p class="text-muted">Henüz oyuncu bulunamadı.</p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+    </section>
+    <aside class="dashboard-aside" aria-label="Hızlı işlemler">
+        <div class="radar-panel"><span class="eyebrow">TRANSFER RADARI</span><h2>Sıradaki hamleni<br>bugünden planla.</h2><p>Aradığın oyuncu profilini belirle. Doğru yeteneği transfer listene taşı.</p><div class="pitch" aria-hidden="true"><span class="pitch-box left"></span><span class="pitch-box right"></span><span class="pitch-player one"></span><span class="pitch-player two"></span><span class="pitch-player three"></span></div><a class="btn btn-primary w-100" href="{{ url_for('transfer_hedefleri') }}">Transfer listesine git <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a></div>
+        <div class="workflow-panel"><h3>Çalışmaya devam et</h3><a class="workflow-link" href="{{ url_for('kritik_sorgu') }}"><i class="bi bi-sliders" aria-hidden="true"></i>Oyuncu profili ara<i class="bi bi-arrow-right" aria-hidden="true"></i></a><a class="workflow-link" href="{{ url_for('rapor_ekle') }}"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i>Scout raporu oluştur<i class="bi bi-arrow-right" aria-hidden="true"></i></a><a class="workflow-link" href="{{ url_for('scoutlar') }}"><i class="bi bi-binoculars" aria-hidden="true"></i>Scout ekibini incele<i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+    </aside>
 </div>
 {% endblock %}

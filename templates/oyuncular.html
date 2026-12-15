@@ -5,20 +5,17 @@
 {% from "macros.html" import score %}
 
 {% block content %}
-<div class="row g-4 mb-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-people me-2"></i>Toplam Oyuncu</h5>
-                <h2 class="display-4">{{ oyuncular|length }}</h2>
-            </div>
-        </div>
-    </div>
-</div>
+<form class="filter-strip row g-3 mx-0" method="get" action="{{ url_for('oyuncular') }}">
+    <div class="col-md-4"><label for="oyuncu-mevki" class="form-label">Mevki</label><select class="form-select" id="oyuncu-mevki" name="mevki"><option value="">Tüm mevkiler</option>{% for m in mevkiler %}<option value="{{ m.Mevki_Adi }}" {{ 'selected' if secili_mevki == m.Mevki_Adi }}>{{ m.Mevki_Adi }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label for="oyuncu-yas" class="form-label">En fazla yaş</label><input class="form-control" id="oyuncu-yas" type="number" min="0" max="100" name="max_yas" placeholder="Örn: 23" value="{{ secili_max_yas or '' }}"></div>
+    <div class="col-md-3"><label for="oyuncu-deger" class="form-label">En fazla piyasa değeri (€)</label><input class="form-control" id="oyuncu-deger" type="number" min="0" step="0.01" name="max_deger" placeholder="Örn: 2000000" value="{{ secili_max_deger or '' }}"></div>
+    <div class="col-md-3 d-flex align-items-end gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i>Filtrele</button><a class="btn btn-outline-secondary" href="{{ url_for('oyuncular') }}" aria-label="Oyuncu filtrelerini temizle"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Temizle</a></div>
+</form>
+<div class="result-summary"><strong>{{ oyuncular|length }}</strong> oyuncu listeleniyor</div>
 
 <div class="row">
     <div class="col-12">
-        <div class="card">
+        <div class="card table-card">
             <div class="card-header bg-dark text-white">
                 <h5 class="mb-0"><i class="bi bi-table me-2"></i>Oyuncu Listesi</h5>
             </div>
@@ -54,7 +51,7 @@
                                 </td>
                                 <td>{{ o.Takim_Adi }}</td>
                                 <td class="fw-bold text-warning">{{ "{:,.0f}".format(o.Piyarsa_Degeri) if o.Piyarsa_Degeri is not none else '-' }}</td>
-                                <td>{{ o.Sozlesme_Bitis if o.Sozlesme_Bitis else '-' }}</td>
+                                <td>{{ o.Sozlesme_Bitis.strftime('%d.%m.%Y') if o.Sozlesme_Bitis else '-' }}</td>
                                 <td>{{ score(o.Genel_Not) }}</td>
                                 <td>
                                     <a href="{{ url_for('oyuncu_detay', oyuncu_id=o.oyuncu_id) }}" class="btn btn-sm btn-success">
