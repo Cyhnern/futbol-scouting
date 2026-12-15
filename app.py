@@ -1,6 +1,9 @@
-﻿from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort
 import pyodbc
 from datetime import date
+from decimal import Decimal, InvalidOperation
+import secrets
+import hmac
 
 
 def calculate_age(birth_date, today=None):
@@ -213,9 +216,93 @@ def transfer_hedefleri():
             ORDER BY Eklenme_Tarihi DESC
         """)
         hedefler = rows_to_dicts(cursor, cursor.fetchall())
+        cursor.execute("""
+            SELECT o.oyuncu_id, o.Ad, o.Soyad, t.Takim_Adi, m.Mevki_Adi
+            FROM Oyuncular o
+            JOIN Takimlar t ON t.takim_id=o.Takim_id
+            JOIN Mevkiler m ON m.mevki_id=o.Mevki_id
+            WHERE NOT EXISTS (SELECT 1 FROM Transfer_Hedefleri th WHERE th.oyuncu_id=o.oyuncu_id)
+            ORDER BY o.Ad, o.Soyad, o.oyuncu_id
+        """)
+        uygun_oyuncular = rows_to_dicts(cursor, cursor.fetchall())
     finally:
         conn.close()
-    return render_template('transfer_hedefi.html', hedefler=hedefler)
+    token = session.setdefault('transfer_csrf', secrets.token_urlsafe(32))
+    return render_template('transfer_hedefi.html', hedefler=hedefler,
+                           uygun_oyuncular=uygun_oyuncular, csrf_token=token)
+
+
+def validate_transfer_csrf():
+    expected = session.get('transfer_csrf', '')
+    supplied = request.form.get('csrf_token', '')
+    if not expected or not hmac.compare_digest(expected.encode('utf-8'), supplied.encode('utf-8')):
+        abort(400, description='Formun süresi dolmuş. Sayfayı yenileyip tekrar deneyin.')
+
+
+@app.route('/transfer-hedefleri/ekle', methods=['POST'])
+def transfer_hedefi_ekle():
+    validate_transfer_csrf()
+    try:
+        oyuncu_id = int(request.form.get('oyuncu_id', ''))
+        if not 0 < oyuncu_id <= 2147483647:
+            raise ValueError
+        etiket = request.form.get('etiket', '').strip()
+        if len(etiket) > 100:
+            raise ValueError
+        bedel_text = request.form.get('onerilen_bedel', '').strip()
+        bedel = Decimal(bedel_text) if bedel_text else None
+        if bedel is not None and (not bedel.is_finite() or bedel < 0 or bedel > Decimal('9999999999999.99') or bedel != bedel.quantize(Decimal('0.01'))):
+            raise ValueError
+    except (ValueError, InvalidOperation):
+        flash('Geçerli bir oyuncu, en fazla 100 karakterlik etiket ve negatif olmayan, en fazla iki ondalıklı bedel girin.', 'error')
+        return redirect(url_for('transfer_hedefleri'))
+
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO Transfer_Hedefleri (oyuncu_id, Onerilen_Bedel, Durum, Etiket)
+            SELECT o.oyuncu_id, ?, N'İzleniyor', ? FROM Oyuncular o
+            WHERE o.oyuncu_id=? AND NOT EXISTS (
+                SELECT 1 FROM Transfer_Hedefleri th WITH (UPDLOCK, HOLDLOCK)
+                WHERE th.oyuncu_id=o.oyuncu_id
+            )
+        """, (bedel, etiket or None, oyuncu_id))
+        added = cursor.rowcount
+        conn.commit()
+        if added:
+            flash('Oyuncu transfer hedeflerine eklendi.', 'success')
+        else:
+            flash('Oyuncu bulunamadı veya zaten transfer hedeflerinde.', 'error')
+    except pyodbc.Error:
+        conn.rollback()
+        app.logger.exception('Transfer hedefi eklenemedi')
+        flash('Transfer hedefi kaydedilemedi. Lütfen tekrar deneyin.', 'error')
+    finally:
+        conn.close()
+    return redirect(url_for('transfer_hedefleri'))
+
+
+@app.route('/transfer-hedefleri/<int:hedef_id>/cikar', methods=['POST'])
+def transfer_hedefi_cikar(hedef_id):
+    validate_transfer_csrf()
+    if hedef_id > 2147483647:
+        abort(404)
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute('DELETE FROM Transfer_Hedefleri WHERE hedef_id=?', (hedef_id,))
+        removed = cursor.rowcount
+        conn.commit()
+        flash('Oyuncu transfer hedeflerinden çıkarıldı.' if removed else 'Transfer hedefi zaten çıkarılmış veya bulunamadı.',
+              'success' if removed else 'error')
+    except pyodbc.Error:
+        conn.rollback()
+        app.logger.exception('Transfer hedefi çıkarılamadı')
+        flash('Transfer hedefi çıkarılamadı. Lütfen tekrar deneyin.', 'error')
+    finally:
+        conn.close()
+    return redirect(url_for('transfer_hedefleri'))
 
 
 @app.route('/kritik-sorgu')

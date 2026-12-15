@@ -122,6 +122,28 @@ PowerShell penceresini açık tutun ve tarayıcıdan **[http://localhost:5000](h
 
 Kontrol için oyuncu listesini, oyuncu detayını, scout listesini ve transfer hedeflerini açın. Rapor ekleme ekranından bir rapor kaydedildiğinde oyuncunun genel notu rapor ortalamasına göre görünür.
 
+### Transfer hedeflerine oyuncu ekleme ve çıkarma
+
+1. Üst menüden **Transfer Hedefleri** sayfasını açın.
+2. **Transfer Hedefi Ekle** formundan bir oyuncu seçin. Listede yalnızca henüz hedef olmayan oyuncular görünür.
+3. İsterseniz önerilen bedeli (€) ve en fazla 100 karakterlik bir etiketi girin. Bedel boş bırakılabilir; `0` geçerlidir, negatif değer kabul edilmez ve en fazla iki ondalık basamak kullanılabilir.
+4. **Hedeflere Ekle** düğmesine basın. Oyuncu `İzleniyor` durumuyla kaydedilir; aynı oyuncu tekrar eklenmez.
+5. Çıkarmak için oyuncunun satırındaki **Hedeflerden Çıkar** düğmesine basıp onaylayın. Yalnızca ilgili transfer hedefi silinir; oyuncunun kendisi, scout raporları ve maç istatistikleri korunur. Çıkarılan oyuncuyu formdan tekrar ekleyebilirsiniz.
+
+Ana sayfadaki aktif hedef sayısı, `İzleniyor` durumundaki hedefleri gösterir; ekleme/çıkarma sonrasında ana sayfayı açtığınızda güncellenir. İşlemler kendi bilgisayarınızdaki veritabanına kaydedilir.
+
+Sözleşmesi altı takvim ayı içinde bitecek yeni oyuncular otomatik hedef olabilir. Bir hedefi elle çıkardıktan sonra scout raporu/not güncellemesi onu geri eklemez. Oyuncunun sözleşme bitiş tarihi gerçekten değiştirilir ve yeni tarih altı aylık aralıktaysa otomatik hedef yeniden oluşabilir.
+
+Bu özelliğe geçerken uygulamayı durdurun, kodu güncelleyin, ardından tetikleyiciyi güncelleyip yeniden başlatın:
+
+```powershell
+git pull --ff-only origin main
+.\.venv\Scripts\python.exe update_labels.py
+.\.venv\Scripts\python.exe app.py
+```
+
+Yeni tablo/kolon gerekmez; `setup_db.py` ile yeniden kurulum yapmayın. Formun süresi doldu mesajı alırsanız Transfer Hedefleri sayfasını yenileyin.
+
 ## 7. Sonraki günlerde çalıştırma
 
 Kurulumları ve veri üretimini her gün tekrar yapmayın. Yerel değişiklikleriniz varsa önce kendi dalınıza commit edin veya koruyun; ardından ana dalı güncelleyin:
@@ -192,9 +214,10 @@ Veritabanı hazırken entegrasyon kontrolü:
 ```powershell
 $env:PYTHONPATH = '.'
 .\.venv\Scripts\python.exe tests/check_database_labels.py
+.\.venv\Scripts\python.exe tests/check_transfer_management.py
 ```
 
-Entegrasyon kontrolü sözleşme etiketlerini ve sayfaları doğrular; kendi test değişikliklerini `rollback` ile geri alır.
+Entegrasyon kontrolleri sözleşme etiketlerini, sayfaları ve transfer hedefi ekleme/çıkarma akışını doğrular; kendi test değişikliklerini `rollback` ile geri alır.
 
 ```text
 futbol-scouting/

@@ -22,7 +22,7 @@ class LabelTests(unittest.TestCase):
         from datetime import datetime
         with app.test_request_context():
             from flask import render_template
-            row = dict(hedef_id=1, Ad="Test", Soyad="Oyuncu", Mevki_Adi="Sol Bek", Piyarsa_Degeri=0,
+            row = dict(hedef_id=1, oyuncu_id=340, Ad="Test", Soyad="Oyuncu", Mevki_Adi="Sol Bek", Piyarsa_Degeri=0,
                        Sozlesme_Bitis=None, Onerilen_Bedel=0, Durum="Vazgeçildi", Etiket=None, Eklenme_Tarihi=datetime.now())
             html = render_template("transfer_hedefi.html", hedefler=[row])
             self.assertIn("€ 0.00", html)

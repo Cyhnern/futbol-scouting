@@ -7,6 +7,37 @@
     <h2><i class="bi bi-arrow-right-circle me-2"></i>Transfer Hedefleri</h2>
 </div>
 
+<div class="card mb-4">
+    <div class="card-header"><h5 class="mb-0">Transfer Hedefi Ekle</h5></div>
+    <div class="card-body">
+        {% if uygun_oyuncular %}
+        <form method="post" action="{{ url_for('transfer_hedefi_ekle') }}" class="row g-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="col-md-5">
+                <label for="hedef-oyuncu" class="form-label">Oyuncu</label>
+                <select id="hedef-oyuncu" name="oyuncu_id" class="form-select" required>
+                    <option value="">Oyuncu seçin</option>
+                    {% for o in uygun_oyuncular %}
+                    <option value="{{ o.oyuncu_id }}">{{ o.Ad }} {{ o.Soyad }} — {{ o.Takim_Adi }} / {{ o.Mevki_Adi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="hedef-bedel" class="form-label">Önerilen Bedel (€)</label>
+                <input id="hedef-bedel" name="onerilen_bedel" type="number" min="0" max="9999999999999.99" step="0.01" class="form-control" placeholder="İsteğe bağlı">
+            </div>
+            <div class="col-md-4">
+                <label for="hedef-etiket" class="form-label">Etiket</label>
+                <input id="hedef-etiket" name="etiket" maxlength="100" class="form-control" placeholder="Örn: Öncelikli Sol Bek (isteğe bağlı)">
+            </div>
+            <div class="col-12"><button class="btn btn-success" type="submit"><i class="bi bi-plus-circle me-1"></i>Hedeflere Ekle</button></div>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">Eklenebilecek oyuncu yok. Oyuncuların tamamı zaten hedeflerde olabilir.</p>
+        {% endif %}
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header">
         <h5 class="mb-0">Transfer Öncelik Listesi</h5>
@@ -26,13 +57,14 @@
                         <th>Durum</th>
                         <th>Etiket</th>
                         <th>Eklenme</th>
+                        <th>İşlem</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for h in hedefler %}
                     <tr>
                         <td>{{ loop.index }}</td>
-                        <td>{{ h.Ad }} {{ h.Soyad }}</td>
+                        <td><a href="{{ url_for('oyuncu_detay', oyuncu_id=h.oyuncu_id) }}">{{ h.Ad }} {{ h.Soyad }}</a></td>
                         <td><span class="badge bg-secondary">{{ h.Mevki_Adi }}</span></td>
                         <td>€ {{ "%.2f"|format(h.Piyarsa_Degeri) }}</td>
                         <td>{{ h.Sozlesme_Bitis.strftime('%d.%m.%Y') if h.Sozlesme_Bitis else '-' }}</td>
@@ -50,6 +82,12 @@
                             {% endif %}
                         </td>
                         <td>{{ h.Eklenme_Tarihi.strftime('%d.%m.%Y') }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('transfer_hedefi_cikar', hedef_id=h.hedef_id) }}" onsubmit="return confirm('Bu oyuncu transfer hedeflerinden çıkarılsın mı?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ h.Ad }} {{ h.Soyad }} oyuncusunu hedeflerden çıkar">Hedeflerden Çıkar</button>
+                            </form>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
