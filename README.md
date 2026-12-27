@@ -410,7 +410,7 @@ python -m tests.check_target_api
 python -m tests.check_contract_trigger
 ```
 
-PDF taslağı [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR_TASLAK.md](docs/RAPOR_TASLAK.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı raporun 6.3 bölümündedir. Üç öğrencinin bilgileri ve duyurudaki ders sorumlusu eklenmiştir. Grup numarası ve teslim tarihi doğrulanınca doldurulmalıdır. SQL kodları PDF'ye metin olarak eklenir. Diğer üyelerin önerilen inceleme görevleri tamamlanmış katkı olarak gösterilmez.
+PDF raporu [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR.md](docs/RAPOR.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı raporun 6.3 bölümündedir. Üç öğrencinin bilgileri ve duyurudaki ders sorumlusu eklenmiştir. Grup numarası ve teslim tarihi doğrulanınca doldurulmalıdır. SQL kodları PDF'ye metin olarak eklenir. Bölüm 12.2 hocanın istediği katkı matrisi sütunlarını içerir; Bölüm 12.3 üç üyeye eşit inceleme/sunum/bakım sorumluluğu atar. Gerçekleşen katkılarla görev atamaları ayrı belirtilir.
 
 PDF'yi yeniden üretmek için uygulama sanal ortamından ayrı, isteğe bağlı rapor bağımlılıklarını kurun:
 

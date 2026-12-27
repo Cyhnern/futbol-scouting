@@ -1,4 +1,4 @@
-# Futbol Kulübü Scouting ve Transfer Yönetim Sistemi - Rapor Taslağı
+# Futbol Kulübü Scouting ve Transfer Yönetim Sistemi - Dönem Projesi Raporu
 
 Grup: [GRUP NO]; Azra Bozkale - 260260132; Derviş İlbey - 190260068; Ceyhun Eren - 220260046; ders sorumlusu: Dr. Öğr. Üyesi Ertan Bütün; teslim: [GG/AA/YYYY].
 
@@ -1143,7 +1143,33 @@ Geliştirme ve entegrasyon Ceyhun Eren tarafından yürütülmüştür. Ekip iç
 
 ### 12.2 Gerçekleştirilen İşler ve Sorumluluk Matrisi
 
-Aşağıdaki matris, mevcut proje çıktılarının inceleme, sunum ve bakım çalışmalarına yönelik görev atamasıdır. Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Sütunlar geçmişteki geliştirmeyi kimin yaptığına veya incelemelerin tamamlandığına ilişkin beyan içermez. Gerçekleştirilen teknik işlemler ve doğrulanmış test sonuçları raporun ilgili bölümlerinde açıklanmıştır.
+Şablondaki talimat veren, gerçekleştiren, kontrol eden ve durum sütunları aşağıda verilmiştir. Gerçekleştiren sütunu bildirilen geliştirme katkısını, kontrol eden sütunu atanmış inceleme sorumluluğunu gösterir. Bir kontrolün tamamlandığı ayrıca bildirilmediği için görev ataması tamamlanmış inceleme olarak sunulmaz. Teknik çıktıların hazır olması ile ekip incelemesinin tamamlanması farklı durumlardır.
+
+| No | Yapılan İş / Özellik | Talimat Veren | Gerçekleştiren | Kontrol Eden | Durum |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Gereksinimlerin belirlenmesi | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
+| 2 | E-R diyagramı | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
+| 3 | İlişkisel şemalar | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
+| 4 | Normalizasyon | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
+| 5 | SQL Server şeması | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
+| 6 | PK/FK tanımları | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
+| 7 | Nitelik kısıtlamaları | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
+| 8 | Örnek veriler | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
+| 9 | SQL sorgu dosyaları | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
+| 10 | Saklı yordam | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
+| 11 | Tetikleyiciler | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
+| 12 | Transaction kodu | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
+| 13 | COMMIT/ROLLBACK testleri | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
+| 14 | Web API entegrasyonu | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
+| 15 | Frontend geliştirme | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
+| 16 | Uygulama testleri | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
+| 17 | Rapor ve dokümantasyon | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
+| 18 | Son kontrol ve teslim | Ceyhun Eren | Teslim koordinasyonu: Ceyhun Eren | Ceyhun Eren (atanan) | Grup no ve tarih girilecek |
+
+
+### 12.3 Dengeli İnceleme, Sunum ve Bakım Görevleri
+
+Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Bu eşit dağılım görev atamasıdır; geçmiş geliştirme katkısını değiştirmez.
 
 | No | Çalışma Başlığı | Yönlendirme (atanan) | Asıl Sorumlu (atanan) | Çapraz Kontrol (atanan) |
 | --- | --- | --- | --- | --- |
@@ -1178,7 +1204,7 @@ Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel 
 
 Üç ekip üyesinin kurulum ve GitHub çalışma adımları README.md içindedir. Windows’ta SQL Server Express/SSMS ve ODBC ile yerel kurulum; Docker’da uygulama ve SQL Server birlikte kullanılabilir. Apple Silicon için ARM uygulama konteyneri ve harici x86-64 SQL Server yolu belgelenmiştir. Docker volume verisi ve GitHub kodu farklıdır; git pull veritabanı kayıtlarını eşitlemez.
 
-Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları bu taslakta gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.
+Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları raporda gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.
 
 Proje kaynakları: DATABASE/00-07 SQL dosyaları, QUERIES/*.sql, app.py, api.py, static/js/api.js ve tests/. Teknik kullanım belgeleri docs/API.md ve docs/TRANSACTION.md. Bu PDF docs/build_report.py ile üretilir; SQL dosyaları görsel yerine metin olarak doğrudan kaynaklardan alınır. Kullanılan rapor şablonu: https://docs.google.com/document/d/1Xd5wLy7C5nlyUkEL2zyCXnO3zLSpLD1P/edit .
 

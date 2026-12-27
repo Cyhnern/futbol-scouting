@@ -6,7 +6,7 @@ import pypdfium2 as pdfium
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-path = ROOT / 'output/pdf/ProjeGrupNo_260260132_190260068_220260046_TASLAK.pdf'
+path = ROOT / 'output/pdf/ProjeGrupNo_260260132_190260068_220260046.pdf'
 out = ROOT / 'output/qa'
 out.mkdir(parents=True, exist_ok=True)
 reader = PdfReader(path)
@@ -17,6 +17,8 @@ for value in ['CREATE OR ALTER PROCEDURE', 'COMMIT', 'ROLLBACK', '11.3 Frontend'
               '12.2 Gerçekleştirilen', '13. SONUÇ', 'PATCH', 'DELETE']:
     assert value in text, value
 assert '\ufffd' not in text
+assert 'taslak' not in text.casefold()
+assert 'taslak' not in str(reader.metadata).casefold()
 (out / 'extracted.txt').write_text(text, encoding='utf-8')
 document = pdfium.PdfDocument(str(path))
 thumbnails = []

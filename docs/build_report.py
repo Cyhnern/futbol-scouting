@@ -1,4 +1,4 @@
-"""Proje kaynaklarından metin SQL içeren A4 PDF rapor taslağı üretir."""
+"""Proje kaynaklarından metin SQL içeren A4 dönem projesi raporu üretir."""
 from pathlib import Path
 from datetime import datetime, timezone
 from html import escape
@@ -27,7 +27,7 @@ EVIDENCE = DOCS / 'evidence'
 OUTPUT = ROOT / 'output' / 'pdf'
 OUTPUT.mkdir(parents=True, exist_ok=True)
 EVIDENCE.mkdir(parents=True, exist_ok=True)
-PDF = OUTPUT / 'ProjeGrupNo_260260132_190260068_220260046_TASLAK.pdf'
+PDF = OUTPUT / 'ProjeGrupNo_260260132_190260068_220260046.pdf'
 WIDTH, HEIGHT = A4
 CONTENT = WIDTH - 40 * mm
 BLUE = colors.HexColor('#235c91')
@@ -77,13 +77,13 @@ def footer(canvas, doc):
     canvas.setFillColor(colors.HexColor('#666666'))
     if doc.page > 1:
         canvas.drawRightString(WIDTH - 20 * mm, HEIGHT - 12 * mm,
-                               'Veri Tabanı Sistemleri - Dönem Projesi Raporu / TASLAK')
+                               'Veri Tabanı Sistemleri - Dönem Projesi Raporu')
     canvas.drawCentredString(WIDTH / 2, 12 * mm, f'Sayfa {doc.page}')
     canvas.restoreState()
 
 
 story = []
-markdown = ['# Futbol Kulübü Scouting ve Transfer Yönetim Sistemi - Rapor Taslağı',
+markdown = ['# Futbol Kulübü Scouting ve Transfer Yönetim Sistemi - Dönem Projesi Raporu',
             '\nGrup: [GRUP NO]; Azra Bozkale - 260260132; Derviş İlbey - 190260068; Ceyhun Eren - 220260046; ders sorumlusu: Dr. Öğr. Üyesi Ertan Bütün; teslim: [GG/AA/YYYY].\n']
 
 
@@ -231,7 +231,7 @@ table.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), .5, colors.grey),
                            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#dce5f2')),
                            ('TOPPADDING', (0, 0), (-1, -1), 7),
                            ('BOTTOMPADDING', (0, 0), (-1, -1), 7)]))
-story.extend([table, Spacer(1, 10 * mm), Paragraph('TASLAK - Grup numarası ve teslim tarihi tamamlanacaktır.', CENTER), PageBreak()])
+story.extend([table, PageBreak()])
 story.append(Paragraph('İÇİNDEKİLER', H1))
 toc = TableOfContents()
 toc.levelStyles = [ParagraphStyle('TOC1', parent=BODY, fontSize=11, leading=17, spaceBefore=6),
@@ -449,8 +449,15 @@ jobs = ['Gereksinimlerin belirlenmesi','E-R diyagramı','İlişkisel şemalar','
         'SQL sorgu dosyaları','Saklı yordam','Tetikleyiciler','Transaction kodu',
         'COMMIT/ROLLBACK testleri','Web API entegrasyonu','Frontend geliştirme',
         'Uygulama testleri','Rapor ve dokümantasyon','Son kontrol ve teslim']
-para('Aşağıdaki matris, mevcut proje çıktılarının inceleme, sunum ve bakım çalışmalarına yönelik görev atamasıdır. Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Sütunlar geçmişteki geliştirmeyi kimin yaptığına veya incelemelerin tamamlandığına ilişkin beyan içermez. Gerçekleştirilen teknik işlemler ve doğrulanmış test sonuçları raporun ilgili bölümlerinde açıklanmıştır.')
+para('Şablondaki talimat veren, gerçekleştiren, kontrol eden ve durum sütunları aşağıda verilmiştir. Gerçekleştiren sütunu bildirilen geliştirme katkısını, kontrol eden sütunu atanmış inceleme sorumluluğunu gösterir. Bir kontrolün tamamlandığı ayrıca bildirilmediği için görev ataması tamamlanmış inceleme olarak sunulmaz. Teknik çıktıların hazır olması ile ekip incelemesinin tamamlanması farklı durumlardır.')
 team = ['Azra Bozkale', 'Derviş İlbey', 'Ceyhun Eren']
+report_table(['No','Yapılan İş / Özellik','Talimat Veren','Gerçekleştiren','Kontrol Eden','Durum'], [
+ (i,job,'Ceyhun Eren','Ceyhun Eren' if i<18 else 'Teslim koordinasyonu: Ceyhun Eren',
+  team[(i-1)//6] + ' (atanan)', 'Çıktı hazır' if i<18 else 'Grup no ve tarih girilecek')
+ for i,job in enumerate(jobs,1)
+], [8*mm,40*mm,26*mm,30*mm,35*mm,31*mm])
+heading('12.3 Dengeli İnceleme, Sunum ve Bakım Görevleri', 2)
+para('Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Bu eşit dağılım görev atamasıdır; geçmiş geliştirme katkısını değiştirmez.')
 report_table(['No','Çalışma Başlığı','Yönlendirme (atanan)','Asıl Sorumlu (atanan)','Çapraz Kontrol (atanan)'], [
  (i,job,team[((i-1)//6+1)%3],team[(i-1)//6],team[((i-1)//6+2)%3])
  for i,job in enumerate(jobs,1)
@@ -460,16 +467,16 @@ para('Proje ilişkisel modelleme, anahtar/kısıt tasarımı ve T-SQL iş mantı
 para('Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Teknik çıktıların inceleme ve sunum sorumlulukları Bölüm 12’de dengeli biçimde atanmıştır. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.')
 heading('EK A. KURULUM, DOĞRULAMA VE KAYNAKLAR')
 para('Üç ekip üyesinin kurulum ve GitHub çalışma adımları README.md içindedir. Windows’ta SQL Server Express/SSMS ve ODBC ile yerel kurulum; Docker’da uygulama ve SQL Server birlikte kullanılabilir. Apple Silicon için ARM uygulama konteyneri ve harici x86-64 SQL Server yolu belgelenmiştir. Docker volume verisi ve GitHub kodu farklıdır; git pull veritabanı kayıtlarını eşitlemez.')
-para('Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları bu taslakta gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.')
+para('Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları raporda gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.')
 para('Proje kaynakları: DATABASE/00-07 SQL dosyaları, QUERIES/*.sql, app.py, api.py, static/js/api.js ve tests/. Teknik kullanım belgeleri docs/API.md ve docs/TRANSACTION.md. Bu PDF docs/build_report.py ile üretilir; SQL dosyaları görsel yerine metin olarak doğrudan kaynaklardan alınır. Kullanılan rapor şablonu: https://docs.google.com/document/d/1Xd5wLy7C5nlyUkEL2zyCXnO3zLSpLD1P/edit .')
 para('Başvuru kaynakları: Microsoft Learn, BEGIN TRANSACTION (Transact-SQL), https://learn.microsoft.com/en-us/sql/t-sql/language-elements/begin-transaction-transact-sql ; Microsoft Learn, TRY...CATCH (Transact-SQL), https://learn.microsoft.com/en-us/sql/t-sql/language-elements/try-catch-transact-sql ; Flask, JavaScript, fetch and JSON, https://flask.palletsprojects.com/en/stable/patterns/javascript/ .')
 
 doc = ReportDocument(str(PDF), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
                      topMargin=21 * mm, bottomMargin=20 * mm,
-                     title='Futbol Scouting - BMÜ329 Rapor Taslağı', author='Proje Ekibi')
+                     title='Futbol Scouting - BMÜ329 Dönem Projesi Raporu', author='Proje Ekibi')
 doc.addPageTemplates([PageTemplate(id='A4', frames=[Frame(20 * mm, 20 * mm,
                      CONTENT, HEIGHT - 41 * mm, leftPadding=0, rightPadding=0,
                      topPadding=0, bottomPadding=0)], onPage=footer)])
 doc.multiBuild(story)
-(DOCS / 'RAPOR_TASLAK.md').write_text('\n'.join(markdown), encoding='utf-8')
+(DOCS / 'RAPOR.md').write_text('\n'.join(markdown), encoding='utf-8')
 print(PDF)
