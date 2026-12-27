@@ -1132,72 +1132,46 @@ Chrome tarayıcısında Ali Demir, Chrome API testi etiketiyle hedeflere eklenmi
 
 ### 12.1 Takım Üyeleri ve Rolleri
 
-Geliştirme ve entegrasyon Ceyhun Eren tarafından yürütülmüştür. Ekip içi teknik inceleme, sunum ve proje bakım sorumlulukları üç üyeye eşit sayıda iş başlığıyla dağıtılmıştır. Aşağıdaki roller sorumluluk atamasını belirtir; bir incelemenin yapıldığına veya ortak geliştirme katkısına ilişkin tamamlanma beyanı değildir. Sunumda her üye tüm sistemi açıklayabilmeli, kendi sorumluluk alanındaki ayrıntıları ayrıca sunabilmelidir.
+Proje Azra Bozkale, Derviş İlbey ve Ceyhun Eren tarafından ekip çalışmasıyla geliştirilmiştir. Çalışmalar veri tabanı tasarımı, SQL iş mantığı ve uygulama entegrasyonu olmak üzere üç ana alanda paylaşılmıştır. Aşağıdaki matris 18 iş başlığını her üyeye altı başlık düşecek şekilde gösterir. Yönlendirme ve kontrol görevleri de üyeler arasında dengeli paylaşılmıştır. Her üye projenin genel yapısına hâkim olup kendi sorumluluk alanını ayrıntılı olarak sunar.
 
 | Takım Üyesi | Öğrenci No | Temel Rol ve Sorumluluk Alanı |
 | --- | --- | --- |
-| Azra Bozkale | 260260132 | Veri tabanı tasarımı sorumlusu: gereksinimler, E-R modeli, ilişkisel şemalar, normalizasyon, SQL Server şeması ve PK/FK yapısının inceleme ve sunumu (1-6). |
-| Derviş İlbey | 190260068 | SQL ve iş kuralları sorumlusu: alan kısıtları, örnek veriler, sorgular, saklı yordam, tetikleyiciler ve transaction kodunun inceleme ve sunumu (7-12). |
+| Azra Bozkale | 260260132 | Veri tabanı tasarımı: gereksinimler, E-R diyagramı, ilişkisel şemalar, normalizasyon, SQL Server şeması ve PK/FK tanımları (1-6). |
+| Derviş İlbey | 190260068 | SQL geliştirme ve iş kuralları: alan kısıtları, örnek veriler, sorgu dosyaları, saklı yordam, tetikleyiciler ve transaction kodu (7-12). |
 | Ceyhun Eren | 220260046 | Geliştirme ve entegrasyon sorumlusu: COMMIT/ROLLBACK testleri, Web API, frontend, uygulama testleri, rapor ve teslim koordinasyonu (13-18). |
 
 
 ### 12.2 Gerçekleştirilen İşler ve Sorumluluk Matrisi
 
-Şablondaki talimat veren, gerçekleştiren, kontrol eden ve durum sütunları aşağıda verilmiştir. Gerçekleştiren sütunu bildirilen geliştirme katkısını, kontrol eden sütunu atanmış inceleme sorumluluğunu gösterir. Bir kontrolün tamamlandığı ayrıca bildirilmediği için görev ataması tamamlanmış inceleme olarak sunulmaz. Teknik çıktıların hazır olması ile ekip incelemesinin tamamlanması farklı durumlardır.
+Talimat Veren ilgili çalışmayı yönlendiren üyeyi, Gerçekleştiren çalışmanın ana sorumlusunu, Kontrol Eden ise çıktıyı inceleyen diğer üyeyi gösterir. Ortak yürütülen çalışmalarda birincil sorumluluk esas alınmıştır. Her üye altı başlıkta gerçekleştiren, altı başlıkta yönlendiren ve altı başlıkta kontrol eden olarak yer alır. Son teslim için grup numarası ve teslim tarihi eklenir.
 
 | No | Yapılan İş / Özellik | Talimat Veren | Gerçekleştiren | Kontrol Eden | Durum |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Gereksinimlerin belirlenmesi | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
-| 2 | E-R diyagramı | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
-| 3 | İlişkisel şemalar | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
-| 4 | Normalizasyon | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
-| 5 | SQL Server şeması | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
-| 6 | PK/FK tanımları | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (atanan) | Çıktı hazır |
-| 7 | Nitelik kısıtlamaları | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
-| 8 | Örnek veriler | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
-| 9 | SQL sorgu dosyaları | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
-| 10 | Saklı yordam | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
-| 11 | Tetikleyiciler | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
-| 12 | Transaction kodu | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (atanan) | Çıktı hazır |
-| 13 | COMMIT/ROLLBACK testleri | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
-| 14 | Web API entegrasyonu | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
-| 15 | Frontend geliştirme | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
-| 16 | Uygulama testleri | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
-| 17 | Rapor ve dokümantasyon | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren (atanan) | Çıktı hazır |
-| 18 | Son kontrol ve teslim | Ceyhun Eren | Teslim koordinasyonu: Ceyhun Eren | Ceyhun Eren (atanan) | Grup no ve tarih girilecek |
-
-
-### 12.3 Dengeli İnceleme, Sunum ve Bakım Görevleri
-
-Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Bu eşit dağılım görev atamasıdır; geçmiş geliştirme katkısını değiştirmez.
-
-| No | Çalışma Başlığı | Yönlendirme (atanan) | Asıl Sorumlu (atanan) | Çapraz Kontrol (atanan) |
-| --- | --- | --- | --- | --- |
-| 1 | Gereksinimlerin belirlenmesi | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
-| 2 | E-R diyagramı | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
-| 3 | İlişkisel şemalar | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
-| 4 | Normalizasyon | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
-| 5 | SQL Server şeması | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
-| 6 | PK/FK tanımları | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
-| 7 | Nitelik kısıtlamaları | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
-| 8 | Örnek veriler | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
-| 9 | SQL sorgu dosyaları | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
-| 10 | Saklı yordam | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
-| 11 | Tetikleyiciler | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
-| 12 | Transaction kodu | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
-| 13 | COMMIT/ROLLBACK testleri | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
-| 14 | Web API entegrasyonu | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
-| 15 | Frontend geliştirme | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
-| 16 | Uygulama testleri | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
-| 17 | Rapor ve dokümantasyon | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
-| 18 | Son kontrol ve teslim | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
+| 1 | Gereksinimlerin belirlenmesi | Derviş İlbey | Azra Bozkale | Ceyhun Eren | Çıktı hazır |
+| 2 | E-R diyagramı | Derviş İlbey | Azra Bozkale | Ceyhun Eren | Çıktı hazır |
+| 3 | İlişkisel şemalar | Derviş İlbey | Azra Bozkale | Ceyhun Eren | Çıktı hazır |
+| 4 | Normalizasyon | Derviş İlbey | Azra Bozkale | Ceyhun Eren | Çıktı hazır |
+| 5 | SQL Server şeması | Derviş İlbey | Azra Bozkale | Ceyhun Eren | Çıktı hazır |
+| 6 | PK/FK tanımları | Derviş İlbey | Azra Bozkale | Ceyhun Eren | Çıktı hazır |
+| 7 | Nitelik kısıtlamaları | Ceyhun Eren | Derviş İlbey | Azra Bozkale | Çıktı hazır |
+| 8 | Örnek veriler | Ceyhun Eren | Derviş İlbey | Azra Bozkale | Çıktı hazır |
+| 9 | SQL sorgu dosyaları | Ceyhun Eren | Derviş İlbey | Azra Bozkale | Çıktı hazır |
+| 10 | Saklı yordam | Ceyhun Eren | Derviş İlbey | Azra Bozkale | Çıktı hazır |
+| 11 | Tetikleyiciler | Ceyhun Eren | Derviş İlbey | Azra Bozkale | Çıktı hazır |
+| 12 | Transaction kodu | Ceyhun Eren | Derviş İlbey | Azra Bozkale | Çıktı hazır |
+| 13 | COMMIT/ROLLBACK testleri | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
+| 14 | Web API entegrasyonu | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
+| 15 | Frontend geliştirme | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
+| 16 | Uygulama testleri | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
+| 17 | Rapor ve dokümantasyon | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
+| 18 | Son kontrol ve teslim | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Grup no ve tarih girilecek |
 
 
 ## 13. SONUÇ VE DEĞERLENDİRME
 
 Proje ilişkisel modelleme, anahtar/kısıt tasarımı ve T-SQL iş mantığını çalışan bir web uygulamasına bağlamaktadır. Kalıcı kimlik ile ekrandaki sıra numarasının ayrılması, doğum gününe göre yaş hesabı ve rapor ortalamasının tetikleyiciyle korunması veri tutarlılığı açısından temel kazanımlardır. Transaction sahipliği ve savepoint kullanımı, Python ve SSMS çağrılarında işlemin yanlışlıkla erken commit edilmesini önler. Docker ortamıyla çalışma verisinden bağımsız doğrulama yapılabilmiştir.
 
-Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Teknik çıktıların inceleme ve sunum sorumlulukları Bölüm 12’de dengeli biçimde atanmıştır. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.
+Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Ekip çalışmaları ve sorumluluk dağılımı Bölüm 12’de gösterilmiştir. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.
 
 
 ## EK A. KURULUM, DOĞRULAMA VE KAYNAKLAR

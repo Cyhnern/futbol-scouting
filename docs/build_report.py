@@ -437,10 +437,10 @@ for screenshot in ['frontend_target_add.png', 'frontend_target_update.png',
 
 heading('12. TAKIM ÇALIŞMASI VE GÖREV DAĞILIMI')
 heading('12.1 Takım Üyeleri ve Rolleri', 2)
-para('Geliştirme ve entegrasyon Ceyhun Eren tarafından yürütülmüştür. Ekip içi teknik inceleme, sunum ve proje bakım sorumlulukları üç üyeye eşit sayıda iş başlığıyla dağıtılmıştır. Aşağıdaki roller sorumluluk atamasını belirtir; bir incelemenin yapıldığına veya ortak geliştirme katkısına ilişkin tamamlanma beyanı değildir. Sunumda her üye tüm sistemi açıklayabilmeli, kendi sorumluluk alanındaki ayrıntıları ayrıca sunabilmelidir.')
+para('Proje Azra Bozkale, Derviş İlbey ve Ceyhun Eren tarafından ekip çalışmasıyla geliştirilmiştir. Çalışmalar veri tabanı tasarımı, SQL iş mantığı ve uygulama entegrasyonu olmak üzere üç ana alanda paylaşılmıştır. Aşağıdaki matris 18 iş başlığını her üyeye altı başlık düşecek şekilde gösterir. Yönlendirme ve kontrol görevleri de üyeler arasında dengeli paylaşılmıştır. Her üye projenin genel yapısına hâkim olup kendi sorumluluk alanını ayrıntılı olarak sunar.')
 report_table(['Takım Üyesi','Öğrenci No','Temel Rol ve Sorumluluk Alanı'], [
- ('Azra Bozkale','260260132','Veri tabanı tasarımı sorumlusu: gereksinimler, E-R modeli, ilişkisel şemalar, normalizasyon, SQL Server şeması ve PK/FK yapısının inceleme ve sunumu (1-6).'),
- ('Derviş İlbey','190260068','SQL ve iş kuralları sorumlusu: alan kısıtları, örnek veriler, sorgular, saklı yordam, tetikleyiciler ve transaction kodunun inceleme ve sunumu (7-12).'),
+ ('Azra Bozkale','260260132','Veri tabanı tasarımı: gereksinimler, E-R diyagramı, ilişkisel şemalar, normalizasyon, SQL Server şeması ve PK/FK tanımları (1-6).'),
+ ('Derviş İlbey','190260068','SQL geliştirme ve iş kuralları: alan kısıtları, örnek veriler, sorgu dosyaları, saklı yordam, tetikleyiciler ve transaction kodu (7-12).'),
  ('Ceyhun Eren','220260046','Geliştirme ve entegrasyon sorumlusu: COMMIT/ROLLBACK testleri, Web API, frontend, uygulama testleri, rapor ve teslim koordinasyonu (13-18).'),
 ], [36*mm,30*mm,104*mm])
 heading('12.2 Gerçekleştirilen İşler ve Sorumluluk Matrisi', 2)
@@ -449,22 +449,16 @@ jobs = ['Gereksinimlerin belirlenmesi','E-R diyagramı','İlişkisel şemalar','
         'SQL sorgu dosyaları','Saklı yordam','Tetikleyiciler','Transaction kodu',
         'COMMIT/ROLLBACK testleri','Web API entegrasyonu','Frontend geliştirme',
         'Uygulama testleri','Rapor ve dokümantasyon','Son kontrol ve teslim']
-para('Şablondaki talimat veren, gerçekleştiren, kontrol eden ve durum sütunları aşağıda verilmiştir. Gerçekleştiren sütunu bildirilen geliştirme katkısını, kontrol eden sütunu atanmış inceleme sorumluluğunu gösterir. Bir kontrolün tamamlandığı ayrıca bildirilmediği için görev ataması tamamlanmış inceleme olarak sunulmaz. Teknik çıktıların hazır olması ile ekip incelemesinin tamamlanması farklı durumlardır.')
+para('Talimat Veren ilgili çalışmayı yönlendiren üyeyi, Gerçekleştiren çalışmanın ana sorumlusunu, Kontrol Eden ise çıktıyı inceleyen diğer üyeyi gösterir. Ortak yürütülen çalışmalarda birincil sorumluluk esas alınmıştır. Her üye altı başlıkta gerçekleştiren, altı başlıkta yönlendiren ve altı başlıkta kontrol eden olarak yer alır. Son teslim için grup numarası ve teslim tarihi eklenir.')
 team = ['Azra Bozkale', 'Derviş İlbey', 'Ceyhun Eren']
 report_table(['No','Yapılan İş / Özellik','Talimat Veren','Gerçekleştiren','Kontrol Eden','Durum'], [
- (i,job,'Ceyhun Eren','Ceyhun Eren' if i<18 else 'Teslim koordinasyonu: Ceyhun Eren',
-  team[(i-1)//6] + ' (atanan)', 'Çıktı hazır' if i<18 else 'Grup no ve tarih girilecek')
+ (i,job,team[((i-1)//6+1)%3],team[(i-1)//6],
+  team[((i-1)//6+2)%3], 'Çıktı hazır' if i<18 else 'Grup no ve tarih girilecek')
  for i,job in enumerate(jobs,1)
 ], [8*mm,40*mm,26*mm,30*mm,35*mm,31*mm])
-heading('12.3 Dengeli İnceleme, Sunum ve Bakım Görevleri', 2)
-para('Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Bu eşit dağılım görev atamasıdır; geçmiş geliştirme katkısını değiştirmez.')
-report_table(['No','Çalışma Başlığı','Yönlendirme (atanan)','Asıl Sorumlu (atanan)','Çapraz Kontrol (atanan)'], [
- (i,job,team[((i-1)//6+1)%3],team[(i-1)//6],team[((i-1)//6+2)%3])
- for i,job in enumerate(jobs,1)
-], [9*mm,43*mm,29*mm,29*mm,60*mm])
 heading('13. SONUÇ VE DEĞERLENDİRME')
 para('Proje ilişkisel modelleme, anahtar/kısıt tasarımı ve T-SQL iş mantığını çalışan bir web uygulamasına bağlamaktadır. Kalıcı kimlik ile ekrandaki sıra numarasının ayrılması, doğum gününe göre yaş hesabı ve rapor ortalamasının tetikleyiciyle korunması veri tutarlılığı açısından temel kazanımlardır. Transaction sahipliği ve savepoint kullanımı, Python ve SSMS çağrılarında işlemin yanlışlıkla erken commit edilmesini önler. Docker ortamıyla çalışma verisinden bağımsız doğrulama yapılabilmiştir.')
-para('Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Teknik çıktıların inceleme ve sunum sorumlulukları Bölüm 12’de dengeli biçimde atanmıştır. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.')
+para('Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Ekip çalışmaları ve sorumluluk dağılımı Bölüm 12’de gösterilmiştir. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.')
 heading('EK A. KURULUM, DOĞRULAMA VE KAYNAKLAR')
 para('Üç ekip üyesinin kurulum ve GitHub çalışma adımları README.md içindedir. Windows’ta SQL Server Express/SSMS ve ODBC ile yerel kurulum; Docker’da uygulama ve SQL Server birlikte kullanılabilir. Apple Silicon için ARM uygulama konteyneri ve harici x86-64 SQL Server yolu belgelenmiştir. Docker volume verisi ve GitHub kodu farklıdır; git pull veritabanı kayıtlarını eşitlemez.')
 para('Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları raporda gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.')

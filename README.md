@@ -410,7 +410,7 @@ python -m tests.check_target_api
 python -m tests.check_contract_trigger
 ```
 
-PDF raporu [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR.md](docs/RAPOR.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı raporun 6.3 bölümündedir. Üç öğrencinin bilgileri ve duyurudaki ders sorumlusu eklenmiştir. Grup numarası ve teslim tarihi doğrulanınca doldurulmalıdır. SQL kodları PDF'ye metin olarak eklenir. Bölüm 12.2 hocanın istediği katkı matrisi sütunlarını içerir; Bölüm 12.3 üç üyeye eşit inceleme/sunum/bakım sorumluluğu atar. Gerçekleşen katkılarla görev atamaları ayrı belirtilir.
+PDF raporu [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR.md](docs/RAPOR.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı raporun 6.3 bölümündedir. Üç öğrencinin bilgileri ve duyurudaki ders sorumlusu eklenmiştir. Grup numarası ve teslim tarihi doğrulanınca doldurulmalıdır. SQL kodları PDF'ye metin olarak eklenir. Bölüm 12.2 hocanın istediği Talimat Veren, Gerçekleştiren, Kontrol Eden ve Durum sütunlarını içerir; her üyeye altı iş başlığı düşer.
 
 PDF'yi yeniden üretmek için uygulama sanal ortamından ayrı, isteğe bağlı rapor bağımlılıklarını kurun:
 
@@ -423,4 +423,4 @@ python docs/build_report.py
 
 Transfer hedeflerinde **Düzenle** ile bedel, durum ve etiket değiştirilebilir. JavaScript açıkken ekleme `POST /api/transfer-hedefleri`, düzenleme `PATCH /api/transfer-hedefleri/<id>`, çıkarma `DELETE /api/transfer-hedefleri/<id>` üzerinden yapılır. Oyuncu kaydı silinmez. API ve HTML yazmaları CSRF korumalıdır; ayrıntılar [API rehberindedir](docs/API.md).
 
-Rapor, hocanın 1-13 bölümlü şablonuna göre gereksinim tablolarını, SQL eşleştirmesini, testleri ve sonuç değerlendirmesini içerir. Ekip: Azra Bozkale (260260132), Derviş İlbey (190260068), Ceyhun Eren (220260046). Geliştirme Ceyhun tarafından yapılmıştır. İnceleme, sunum ve bakım sorumlulukları eşit dağıtılmıştır: Azra 1-6 tasarım/şema başlıkları, Derviş 7-12 SQL/iş kuralları, Ceyhun 13-18 test/API/frontend/rapor/teslim başlıkları. Bu dağılım sorumluluk atamasıdır; incelemelerin tamamlandığı veya diğer üyelerin geliştirme yaptığı iddiasını içermez. Grup numarası ve teslim tarihi doldurulunca kapak tamamlanır. Şablondaki diyagram başlığı 6.3 olarak korunmuştur; eski 6.2 referansları bu bölümü ifade eder.
+Rapor, hocanın 1-13 bölümlü şablonuna göre gereksinim tablolarını, SQL eşleştirmesini, testleri ve sonuç değerlendirmesini içerir. Ekip: Azra Bozkale (260260132), Derviş İlbey (190260068), Ceyhun Eren (220260046). Kullanıcının ekip çalışması açıklamasına göre dağılım: Azra 1-6 tasarım/şema, Derviş 7-12 SQL/iş kuralları, Ceyhun 13-18 test/API/frontend/rapor/teslim başlıkları. Her üye gerçekleştiren, yönlendiren ve kontrol eden sütunlarının her birinde altı kez yer alır. Grup numarası ve teslim tarihi doldurulunca kapak tamamlanır. Şablondaki diyagram başlığı 6.3 olarak korunmuştur; eski 6.2 referansları bu bölümü ifade eder.
