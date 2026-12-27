@@ -56,7 +56,7 @@ docker compose logs -f web
 İsteğe bağlı **tam 200 oyunculuk demo**:
 
 ```bash
-docker compose exec web python generate_real_players.py
+docker compose exec web python generate_real_players.py --evet
 ```
 
 Bu komut mevcut oyuncu, rapor, maç ve transfer verilerini silerek demo oluşturur; çalışma verisi girildikten sonra çalıştırmayın. Veriler rastgele üretilir; üç kişinin aynı kayıtları görmesi için ortak bir veritabanı gerekir.
@@ -108,7 +108,7 @@ docker compose -f compose.external.yaml down
 
 Uzak SQL Server'da yöneticinizin **TCP/IP bağlantısını**, sabit portu ve ekip bilgisayarlarına erişimi ayarlaması gerekir. SQL Server SQL Authentication (Mixed Mode) kabul etmeli; Windows Authentication konteynerde kullanılmaz. `DB_USER`, veritabanı tablolarına erişebilen ve rapor prosedürünü çalıştırabilen bir SQL login olmalı. `localhost\SQLEXPRESS` yerine erişilebilir **IP/hostname,port** kullanın; Mac'teki `localhost` Windows bilgisayarını göstermez. SQL Server aynı Docker host bilgisayarındaysa `host.docker.internal,1433` kullanılabilir.
 
-`AUTO_INIT_DB=false` mevcut ortak veritabanının açılışta değiştirilmesini önler. İlk veritabanı kurulumunu yöneticiniz yapsın. Tamamen boş ve bu projeye ayrılmış bir SQL Server'da ilk kurulumu konteynerin yapması istenirse, veritabanı oluşturma yetkili login ile `AUTO_INIT_DB=true` kullanılabilir; sonra tekrar `false` yapın. Güncel şema/view/tetikleyiciler ortak sunucuda da bulunmalı.
+`AUTO_INIT_DB=false` mevcut ortak veritabanının açılışta değiştirilmesini önler. İlk veritabanı kurulumunu yöneticiniz yapsın. Tamamen boş ve bu projeye ayrılmış bir SQL Server'da ilk kurulumu konteynerin yapması istenirse, veritabanı oluşturma yetkili login ile `AUTO_INIT_DB=true` kullanılabilir; sonra tekrar `false` yapın. Güncel şema/view/tetikleyiciler ortak sunucuda da bulunmalı; eski bir veritabanında kod güncellendikten sonra yetkili hesapla bir kez `update_labels.py` çalıştırın, yoksa uygulama açılmaz.
 
 Geçerli sunucu sertifikasıyla `DB_TRUST_SERVER_CERTIFICATE=no` bırakın. Yalnızca kendi yerel geliştirme sunucunuz kendinden imzalı sertifika kullanıyorsa `yes` seçilebilir. Bu durumda sertifika kimliği doğrulanmaz. A seçeneğinde Docker içindeki yerel SQL Server için bu ayar `yes` olarak tanımlıdır.
 
@@ -125,11 +125,12 @@ Geçerli sunucu sertifikasıyla `DB_TRUST_SERVER_CERTIFICATE=no` bırakın. Yaln
 docker compose exec web python -m unittest discover -s tests -v
 docker compose exec -e PYTHONPATH=/app web python tests/check_database_labels.py
 docker compose exec -e PYTHONPATH=/app web python tests/check_transfer_management.py
+docker compose exec -e PYTHONPATH=/app web python tests/check_report_procedure.py
 ```
 
-Doğrulama notu: AMD64 tam kurulumunda SQL Server 2025 Express, ilk açılış, sayfalar, transfer işlemleri ve konteynerler yeniden oluşturulduğunda kayıtların korunması kontrol edildi. ARM64 uygulama imajı da derlenip x86-64 SQL Server’a bağlandı; fiziksel Mac cihazında test yapılmadı. Apple Silicon üzerinde yerel SQL Server emülasyonunun desteğiyle ilgili yukarıdaki kısıt devam eder.
+Doğrulama notu (önceki sürüm için): AMD64 tam kurulumunda SQL Server 2025 Express, ilk açılış, sayfalar, transfer işlemleri ve konteynerler yeniden oluşturulduğunda kayıtların korunması kontrol edildi. ARM64 uygulama imajı da derlenip x86-64 SQL Server’a bağlandı; fiziksel Mac cihazında test yapılmadı. Apple Silicon üzerinde yerel SQL Server emülasyonunun desteğiyle ilgili yukarıdaki kısıt devam eder.
 
-Son iki kontrol test yazmalarını geri alır. B seçeneğinde komutlarda `docker compose` sonrasına `-f compose.external.yaml` ekleyin. `.env` yalnızca Compose tarafından okunur; Docker kullanmadan Python çalıştırıyorsanız ortam değişkenlerini terminalde ayarlamanız gerekir.
+Son üç kontrol test yazmalarını geri alır. B seçeneğinde komutlarda `docker compose` sonrasına `-f compose.external.yaml` ekleyin. `.env` yalnızca Compose tarafından okunur; Docker kullanmadan Python çalıştırıyorsanız ortam değişkenlerini terminalde ayarlamanız gerekir.
 
 ---
 
@@ -225,18 +226,22 @@ Betik `DATABASE` klasörünü kendi konumuna göre bulur; başka bir kişinin bi
 3. `03_create_indexes.sql`: indeksler.
 4. `04_create_views.sql`: rapor görünümleri ve güncel transfer etiketleri.
 5. `05_stored_procedures.sql`: scout raporu ekleme prosedürü.
-6. `06_triggers.sql`: sözleşme tarihine göre transfer hedefi tetikleyicisi.
+6. `06_triggers.sql`: sözleşme tarihine göre transfer hedefi ve rapor ortalamasından `Genel_Not` tetikleyicileri.
+
+`07_upgrade_existing.sql` ilk kurulumda çalışmaz; eski sürümle kurulmuş veritabanını `update_labels.py` ile güncel şemaya taşır.
+
+Tabloların ilişkileri ve normalizasyon açıklaması: [docs/ER_DIYAGRAMI.md](docs/ER_DIYAGRAMI.md).
 
 Başlangıç verisinde **13 oyuncu, 10 takım ve 6 scout** bulunur. `futbol_scouting_db` zaten varsa betik veri değiştirmeden durur. Bu mesaj kurulu bir bilgisayarda normaldir; sonraki adıma geçin.
 
-SQL dosyalarını SSMS'de gelişigüzel tekrar çalıştırmayın: `01` tabloları yeniden oluşturur, `02` mevcut kayıtları silerek başlangıç verisini yükler. Günlük kullanımda bunlara ihtiyaç yoktur.
+SQL dosyalarını SSMS'de gelişigüzel tekrar çalıştırmayın: `01` tabloları yeniden oluşturur, `02` yalnız boş veritabanına yüklenir, kayıt varsa hata verip durur. Günlük kullanımda bunlara ihtiyaç yoktur.
 
 ### İsteğe bağlı: demo için tam 200 oyuncu üretme
 
 Önce yukarıdaki ilk kurulumu tamamlayın. Ardından, **yalnızca örnek veriyle çalıştığınız ve mevcut oyuncu/rapor verilerini değiştirmeyi istediğiniz durumda**:
 
 ```powershell
-.\.venv\Scripts\python.exe generate_real_players.py
+.\.venv\Scripts\python.exe generate_real_players.py --evet
 ```
 
 **Bu betik mevcut oyuncuları, scout raporlarını, maçları, maç istatistiklerini ve transfer hedeflerini silerek 200 demo oyuncusu ve raporlarını üretir.** Girilmiş çalışma verilerini korumak istiyorsanız çalıştırmayın. `generate_200_players.py` farklıdır: mevcut oyunculara 200 oyuncu daha ekler; toplamı 200 yapmak için kullanılmaz.
@@ -275,7 +280,11 @@ git pull --ff-only origin main
 .\.venv\Scripts\python.exe app.py
 ```
 
-Yeni tablo/kolon gerekmez; `setup_db.py` ile yeniden kurulum yapmayın. Formun süresi doldu mesajı alırsanız Transfer Hedefleri sayfasını yenileyin.
+`update_labels.py` kayıtları silmeden `Piyarsa_Degeri` sütununu `Piyasa_Degeri` olarak yeniden adlandırır, eksik kısıtları ekler ve notları rapor ortalamasına eşitler. Raporu olmayan oyuncuların elle girilmiş notu boşalır. Yine de önce yedek alın. `setup_db.py` ile yeniden kurulum yapmayın. Formun süresi doldu mesajı alırsanız Transfer Hedefleri sayfasını yenileyin.
+
+### Serbest SQL ekranı
+
+`/ozel-sorgu` varsayılan olarak kapalıdır. Sunumda göstermek için Docker'da `.env` içine `ENABLE_SQL_LAB=true` yazıp yeniden başlatın; Docker'sız kullanımda PowerShell'de `$env:ENABLE_SQL_LAB = 'true'` ayarlayın. Ekrandan yapılan değişiklikler geri alınır, ancak bu tek başına güvenlik sınırı değildir. Sunumdan sonra yeniden kapatın.
 
 ## 7. Sonraki günlerde çalıştırma
 
@@ -289,7 +298,7 @@ git pull --ff-only origin main
 .\.venv\Scripts\python.exe app.py
 ```
 
-`update_labels.py` mevcut tabloları veya kayıtları silmeden görünümleri ve sözleşme tetikleyicisini günceller. İlk kurulumun yerine geçmez. Başka bir değişiklik yeni tablo/kolon gerektirirse ilgili değişikliğin veritabanı adımlarını da uygulayın; `git pull` veritabanını kendi başına güncellemez.
+`update_labels.py` mevcut tabloları veya kayıtları silmeden şemayı, görünümleri, prosedürü ve tetikleyicileri günceller. İlk kurulumun yerine geçmez. Başka bir değişiklik yeni tablo/kolon gerektirirse ilgili değişikliğin veritabanı adımlarını da uygulayın; `git pull` veritabanını kendi başına güncellemez.
 
 ## 8. Üç kişilik ekipte GitHub çalışma düzeni
 
@@ -328,7 +337,7 @@ Sanal ortam (`.venv`), yerel şifreler, `__pycache__`, `.bak`, `.mdf` ve `.ldf` 
 | `Login failed` / yetki hatası | Aynı Windows hesabıyla SSMS'e bağlanın; bu hesaba giriş ve gerekli veritabanı yetkilerini verin. |
 | `Cannot open database futbol_scouting_db` | Doğru sunucuya bağlı olduğunuzu ve 5. adımın tamamlandığını kontrol edin. |
 | `Invalid object name` veya prosedür bulunamadı | İlk kurulum tamamlanmamış olabilir. SSMS'de tabloları ve `sp_yeni_scout_raporu_ekle` prosedürünü kontrol edin; mevcut veri varsa sıfırlamadan önce yedek alın. |
-| İlk kurulum yarıda kaldı, ikinci denemede “zaten mevcut” diyor | Betik güvenlik için mevcut veritabanına dokunmaz. Yalnızca başarısız ilk denemeden kalan ve çalışma verisi içermeyen veritabanını SSMS'de kontrol ederek kaldırın; nedeni düzelttikten sonra kurulumu tekrar yapın. |
+| İlk kurulum yarıda kaldı | `setup_db.py` komutunu yeniden çalıştırın. Veritabanı boşsa kurulum tamamlanır; tablo varsa hiçbir veriye dokunulmaz. |
 | Port 5000 kullanımda | Önceki Flask terminalini Ctrl+C ile kapatın; uygulamayı tek terminalden çalıştırın. |
 | Tasarım/ikonlar yüklenmiyor | Bootstrap ve ikonlar CDN'den gelir; internet bağlantısını kontrol edin. |
 | Bazı oyuncularda “Rapor yok” | Scout raporu olmayan oyuncular için normaldir; rapor ekleyebilirsiniz. |

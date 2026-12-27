@@ -17,7 +17,7 @@ SELECT
     u.Ulke_Adi AS Uyruk,
     t.Takim_Adi AS Mevcut_Takim,
     m.Mevki_Adi AS Mevki,
-    o.Piyarsa_Degeri,
+    o.Piyasa_Degeri,
     o.Sozlesme_Bitis,
     o.Genel_Not
 FROM Oyuncular o
@@ -46,7 +46,7 @@ SELECT
     o.Ad,
     o.Soyad,
     m.Mevki_Adi,
-    o.Piyarsa_Degeri,
+    o.Piyasa_Degeri,
     o.Sozlesme_Bitis,
     th.Onerilen_Bedel,
     th.Durum,
@@ -73,7 +73,7 @@ SELECT
     Ad,
     Soyad,
     Mevki,  -- v_oyuncu_detay'dan gelen alias
-    Piyarsa_Degeri,
+    Piyasa_Degeri,
     Sozlesme_Bitis,
     DATEDIFF(DAY, CAST(GETDATE() AS DATE), Sozlesme_Bitis) AS Kalan_Gun
 FROM v_oyuncu_detay

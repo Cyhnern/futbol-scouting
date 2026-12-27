@@ -19,7 +19,7 @@ AGE_SQL = "(DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) - CASE WHEN MONTH(o.Dogum_
 
 app = Flask(__name__)
 app.jinja_env.filters['age'] = calculate_age
-app.secret_key = os.getenv('FLASK_SECRET_KEY', 'futbol_scouting_gizli_anahtar_2026')
+app.secret_key = os.getenv('FLASK_SECRET_KEY') or secrets.token_hex(32)
 
 def row_to_dict(cursor, row):
     if row is None:
@@ -38,15 +38,15 @@ def index():
         cursor = conn.cursor()
         cursor.execute("SELECT COUNT(*) AS toplam FROM Oyuncular")
         toplam_oyuncu = cursor.fetchone()[0]
-        cursor.execute("SELECT COUNT(*) AS toplam FROM Takimlar")
+        cursor.execute("SELECT COUNT(DISTINCT Takim_id) AS toplam FROM Oyuncular")
         toplam_takim = cursor.fetchone()[0]
         cursor.execute("SELECT COUNT(*) AS toplam FROM Scoutlar")
         toplam_scout = cursor.fetchone()[0]
         cursor.execute("SELECT COUNT(*) AS toplam FROM Transfer_Hedefleri WHERE Durum = N'İzleniyor'")
         aktif_hedef = cursor.fetchone()[0]
         cursor.execute("""
-            SELECT TOP 5 o.oyuncu_id, o.Ad, o.Soyad, m.Mevki_Adi, o.Piyarsa_Degeri,
-                   (SELECT AVG(sr.Puan) FROM Scout_Raporlari sr WHERE sr.oyuncu_id=o.oyuncu_id) AS Genel_Not
+            SELECT TOP 5 o.oyuncu_id, o.Ad, o.Soyad, m.Mevki_Adi, o.Piyasa_Degeri,
+                   o.Genel_Not
             FROM Oyuncular o
             JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
             ORDER BY o.oyuncu_id DESC
@@ -65,16 +65,15 @@ def index():
 @app.route('/oyuncular')
 def oyuncular():
     mevki = request.args.get('mevki', '')
-    max_deger = request.args.get('max_deger', '')
-    max_yas = request.args.get('max_yas', '')
+    max_yas, max_deger = parse_player_filters()
 
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
         query = """
             SELECT o.oyuncu_id, o.Ad, o.Soyad, o.Dogum_Tarihi,
-                   m.Mevki_Adi, o.Piyarsa_Degeri, o.Sozlesme_Bitis,
-                   (SELECT AVG(sr.Puan) FROM Scout_Raporlari sr WHERE sr.oyuncu_id=o.oyuncu_id) AS Genel_Not, t.Takim_Adi
+                   m.Mevki_Adi, o.Piyasa_Degeri, o.Sozlesme_Bitis,
+                   o.Genel_Not, t.Takim_Adi
             FROM Oyuncular o
             JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
             JOIN Takimlar t ON o.Takim_id = t.takim_id
@@ -84,10 +83,10 @@ def oyuncular():
         if mevki:
             query += " AND m.Mevki_Adi = ?"
             params.append(mevki)
-        if max_deger:
-            query += " AND o.Piyarsa_Degeri <= ?"
+        if max_deger is not None:
+            query += " AND o.Piyasa_Degeri <= ?"
             params.append(max_deger)
-        if max_yas:
+        if max_yas is not None:
             query += f" AND {AGE_SQL} <= ?"
             params.append(max_yas)
         query += " ORDER BY o.oyuncu_id"
@@ -101,8 +100,8 @@ def oyuncular():
                            oyuncular=oyuncular_listesi,
                            mevkiler=mevkiler,
                            secili_mevki=mevki,
-                           secili_max_deger=max_deger,
-                           secili_max_yas=max_yas)
+                           secili_max_deger=request.args.get('max_deger', ''),
+                           secili_max_yas=request.args.get('max_yas', ''))
 @app.route('/oyuncu/<int:oyuncu_id>')
 def oyuncu_detay(oyuncu_id):
     conn = get_db_connection()
@@ -118,10 +117,6 @@ def oyuncu_detay(oyuncu_id):
         """, (oyuncu_id,))
         row = cursor.fetchone()
         oyuncu = row_to_dict(cursor, row)
-        if oyuncu:
-            oyuncu['Genel_Not'] = cursor.execute(
-                "SELECT AVG(Puan) FROM Scout_Raporlari WHERE oyuncu_id = ?", (oyuncu_id,)
-            ).fetchone()[0]
         if not oyuncu:
             flash('Oyuncu bulunamadı.', 'error')
             return redirect(url_for('oyuncular'))
@@ -152,44 +147,111 @@ def oyuncu_detay(oyuncu_id):
                            istatistikler=istatistikler)
 
 
+def get_csrf_token():
+    return session.setdefault('csrf_token', secrets.token_urlsafe(32))
+
+
+def validate_csrf():
+    expected = session.get('csrf_token', '')
+    supplied = request.form.get('csrf_token', '')
+    if not expected or not hmac.compare_digest(expected.encode('utf-8'), supplied.encode('utf-8')):
+        abort(400, description='Formun süresi dolmuş. Sayfayı yenileyip tekrar deneyin.')
+
+
+def parse_id(text):
+    value = int(text or '')
+    if not 0 < value <= 2147483647:
+        raise ValueError
+    return value
+
+
+def parse_score(text):
+    """1-10 arası, en fazla bir ondalıklı puan; veritabanındaki DECIMAL(3,1) ile aynı kural."""
+    value = Decimal(text or '')
+    if not value.is_finite() or not 1 <= value <= 10 or value != value.quantize(Decimal('0.1')):
+        raise ValueError
+    return value
+
+
+def parse_player_filters():
+    """Yaş ve değer filtrelerini okur; geçersiz filtre uyarıyla yok sayılır."""
+    max_yas = max_deger = None
+    yas_text = request.args.get('max_yas', '').strip()
+    deger_text = request.args.get('max_deger', '').strip()
+    if yas_text:
+        try:
+            max_yas = int(yas_text)
+            if not 0 <= max_yas <= 150:
+                raise ValueError
+        except ValueError:
+            max_yas = None
+            flash('Yaş filtresi tam sayı olmalı; filtre uygulanmadı.', 'error')
+    if deger_text:
+        try:
+            max_deger = Decimal(deger_text)
+            if not max_deger.is_finite() or not 0 <= max_deger <= Decimal('9999999999999.99'):
+                raise ValueError
+        except (ValueError, InvalidOperation):
+            max_deger = None
+            flash('Piyasa değeri filtresi geçerli bir sayı olmalı; filtre uygulanmadı.', 'error')
+    return max_yas, max_deger
+
+
+# OUTPUT parametresi yerel değişkene alınır, sonra SELECT ile okunur.
+ADD_REPORT_SQL = """
+    SET NOCOUNT ON;
+    DECLARE @yeni_not DECIMAL(4,2);
+    EXEC sp_yeni_scout_raporu_ekle ?, ?, ?, ?, ?, @yeni_not OUTPUT;
+    SELECT @yeni_not AS Yeni_Genel_Not;
+"""
+
+
 @app.route('/rapor-ekle', methods=['GET', 'POST'])
 def rapor_ekle():
+    if request.method == 'POST':
+        validate_csrf()
     conn = get_db_connection()
     try:
         if request.method == 'POST':
-            scout_id = request.form.get('scout_id')
-            oyuncu_id = request.form.get('oyuncu_id')
-            puan = request.form.get('puan')
-            teknik_yorum = request.form.get('teknik_yorum')
-            mental_yorum = request.form.get('mental_yorum')
-            if not scout_id or not oyuncu_id or not puan:
-                flash('Lütfen zorunlu alanları doldurun.', 'error')
+            try:
+                scout_id = parse_id(request.form.get('scout_id'))
+                oyuncu_id = parse_id(request.form.get('oyuncu_id'))
+                puan = parse_score(request.form.get('puan'))
+            except (ValueError, InvalidOperation):
+                flash('Scout ve oyuncu seçin; puan 1-10 arasında ve en fazla bir ondalıklı olmalı.', 'error')
             else:
+                teknik_yorum = request.form.get('teknik_yorum', '').strip() or None
+                mental_yorum = request.form.get('mental_yorum', '').strip() or None
                 try:
-                    scout_id = int(scout_id)
-                    oyuncu_id = int(oyuncu_id)
-                    puan = float(puan)
-                except ValueError:
-                    flash('Geçersiz sayı formatı!', 'error')
-                    return render_template('rapor_ekle.html',
-                                           scoutlar=rows_to_dicts(conn.cursor(),
-                                                                  conn.cursor().execute("SELECT scout_id, Ad, Soyad FROM Scoutlar ORDER BY Ad, Soyad").fetchall()),
-                                           oyuncular=rows_to_dicts(conn.cursor(),
-                                                                   conn.cursor().execute("SELECT oyuncu_id, Ad, Soyad FROM Oyuncular ORDER BY Ad, Soyad").fetchall()))
-                cursor = conn.cursor()
-                cursor.execute("EXEC sp_yeni_scout_raporu_ekle ?, ?, ?, ?, ?",
-                               (scout_id, oyuncu_id, puan, teknik_yorum, mental_yorum))
-                conn.commit()
-                flash('Scout raporu başarıyla eklendi!', 'success')
-                return redirect(url_for('oyuncu_detay', oyuncu_id=oyuncu_id))
+                    yeni_not = conn.cursor().execute(
+                        ADD_REPORT_SQL, (scout_id, oyuncu_id, puan, teknik_yorum, mental_yorum)
+                    ).fetchone()[0]
+                    conn.commit()
+                    flash(f'Scout raporu eklendi. Oyuncunun yeni genel notu: {yeni_not:.2f}', 'success')
+                    return redirect(url_for('oyuncu_detay', oyuncu_id=oyuncu_id))
+                except pyodbc.Error:
+                    conn.rollback()
+                    app.logger.exception('Scout raporu eklenemedi')
+                    flash('Rapor kaydedilemedi. Scout, oyuncu ve puanı kontrol edip tekrar deneyin.', 'error')
         cursor = conn.cursor()
-        cursor.execute("SELECT scout_id, Ad, Soyad FROM Scoutlar ORDER BY Ad, Soyad")
+        cursor.execute("""
+            SELECT s.scout_id, s.Ad, s.Soyad, t.Takim_Adi
+            FROM Scoutlar s JOIN Takimlar t ON t.takim_id = s.Takim_id
+            ORDER BY s.Ad, s.Soyad, s.scout_id
+        """)
         scoutlar = rows_to_dicts(cursor, cursor.fetchall())
-        cursor.execute("SELECT oyuncu_id, Ad, Soyad FROM Oyuncular ORDER BY Ad, Soyad")
+        cursor.execute("""
+            SELECT o.oyuncu_id, o.Ad, o.Soyad, t.Takim_Adi
+            FROM Oyuncular o JOIN Takimlar t ON t.takim_id = o.Takim_id
+            ORDER BY o.Ad, o.Soyad, o.oyuncu_id
+        """)
         oyuncular_list = rows_to_dicts(cursor, cursor.fetchall())
     finally:
         conn.close()
-    return render_template('rapor_ekle.html', scoutlar=scoutlar, oyuncular=oyuncular_list)
+    return render_template('rapor_ekle.html', scoutlar=scoutlar, oyuncular=oyuncular_list,
+                           form=request.form, csrf_token=get_csrf_token())
+
+
 @app.route('/transfer-hedefleri')
 def transfer_hedefleri():
     conn = get_db_connection()
@@ -211,21 +273,13 @@ def transfer_hedefleri():
         uygun_oyuncular = rows_to_dicts(cursor, cursor.fetchall())
     finally:
         conn.close()
-    token = session.setdefault('transfer_csrf', secrets.token_urlsafe(32))
     return render_template('transfer_hedefi.html', hedefler=hedefler,
-                           uygun_oyuncular=uygun_oyuncular, csrf_token=token)
-
-
-def validate_transfer_csrf():
-    expected = session.get('transfer_csrf', '')
-    supplied = request.form.get('csrf_token', '')
-    if not expected or not hmac.compare_digest(expected.encode('utf-8'), supplied.encode('utf-8')):
-        abort(400, description='Formun süresi dolmuş. Sayfayı yenileyip tekrar deneyin.')
+                           uygun_oyuncular=uygun_oyuncular, csrf_token=get_csrf_token())
 
 
 @app.route('/transfer-hedefleri/ekle', methods=['POST'])
 def transfer_hedefi_ekle():
-    validate_transfer_csrf()
+    validate_csrf()
     try:
         oyuncu_id = int(request.form.get('oyuncu_id', ''))
         if not 0 < oyuncu_id <= 2147483647:
@@ -269,7 +323,7 @@ def transfer_hedefi_ekle():
 
 @app.route('/transfer-hedefleri/<int:hedef_id>/cikar', methods=['POST'])
 def transfer_hedefi_cikar(hedef_id):
-    validate_transfer_csrf()
+    validate_csrf()
     if hedef_id > 2147483647:
         abort(404)
     conn = get_db_connection()
@@ -292,8 +346,10 @@ def transfer_hedefi_cikar(hedef_id):
 @app.route('/kritik-sorgu')
 def kritik_sorgu():
     secili_mevki = request.args.get('mevki', '')
-    max_yas = request.args.get('max_yas', '')
-    max_deger = request.args.get('max_deger', '')
+    senaryo = request.args.get('senaryo') == 'sol_bek'
+    max_yas, max_deger = (None, None) if senaryo else parse_player_filters()
+    if senaryo:
+        secili_mevki = 'Sol Bek'
 
     conn = get_db_connection()
     try:
@@ -301,7 +357,7 @@ def kritik_sorgu():
         query = f"""
             SELECT o.oyuncu_id, o.Ad, o.Soyad,
                    {AGE_SQL} AS Yas,
-                   m.Mevki_Adi, o.Piyarsa_Degeri, o.Sozlesme_Bitis,
+                   m.Mevki_Adi, o.Piyasa_Degeri, o.Sozlesme_Bitis,
                    ROUND(AVG(sr.Puan), 2) AS Scout_Ortalama_Puan
             FROM Oyuncular o
             INNER JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
@@ -312,15 +368,23 @@ def kritik_sorgu():
         if secili_mevki:
             query += " AND m.Mevki_Adi = ?"
             params.append(secili_mevki)
-        if max_yas:
+        if max_yas is not None:
             query += f" AND {AGE_SQL} <= ?"
-            params.append(int(max_yas))
-        if max_deger:
-            query += " AND o.Piyarsa_Degeri <= ?"
-            params.append(int(max_deger))
+            params.append(max_yas)
+        if max_deger is not None:
+            query += " AND o.Piyasa_Degeri <= ?"
+            params.append(max_deger)
+        if senaryo:  # QUERIES/critical_query_sol_bek.sql ile aynı koşullar
+            query += f""" AND {AGE_SQL} < 23 AND o.Piyasa_Degeri < 2000000
+                AND o.Sozlesme_Bitis BETWEEN CAST(GETDATE() AS DATE)
+                    AND DATEADD(MONTH, 6, CAST(GETDATE() AS DATE))"""
         query += """
             GROUP BY o.oyuncu_id, o.Ad, o.Soyad, o.Dogum_Tarihi,
-                     m.Mevki_Adi, o.Piyarsa_Degeri, o.Sozlesme_Bitis
+                     m.Mevki_Adi, o.Piyasa_Degeri, o.Sozlesme_Bitis
+        """
+        if senaryo:
+            query += " HAVING AVG(sr.Puan) > 8.5"
+        query += """
             ORDER BY Scout_Ortalama_Puan DESC
         """
         cursor.execute(query, params)
@@ -334,19 +398,27 @@ def kritik_sorgu():
                            sonuclar=sonuclar,
                            mevkiler=mevkiler,
                            secili_mevki=secili_mevki,
-                           secili_max_yas=max_yas,
-                           secili_max_deger=max_deger)
+                           senaryo=senaryo,
+                           secili_max_yas='' if senaryo else request.args.get('max_yas', ''),
+                           secili_max_deger='' if senaryo else request.args.get('max_deger', ''))
 
 
+
+
+# Serbest SQL ekranı yalnız ENABLE_SQL_LAB=true iken açılır (ders sunumu için).
+# Değişiklikler geri alınır, ancak tek başına güvenlik sınırı değildir: gerçek koruma
+# için uygulamayı kısıtlı yetkili bir SQL hesabıyla çalıştırın.
+SQL_LAB_MAX_ROWS = 500
 
 
 @app.route('/ozel-sorgu', methods=['GET', 'POST'])
 def ozel_sorgu():
-    sonuclar = None
-    kolonlar = None
+    if os.getenv('ENABLE_SQL_LAB', 'false').lower() not in ('true', 'yes', '1'):
+        abort(404)
+    sonuclar = kolonlar = None
     sorgu_metni = ''
-    
     if request.method == 'POST':
+        validate_csrf()
         sorgu_metni = request.form.get('sorgu', '').strip()
         if sorgu_metni:
             conn = get_db_connection()
@@ -355,17 +427,17 @@ def ozel_sorgu():
                 cursor.execute(sorgu_metni)
                 if cursor.description:
                     kolonlar = [column[0] for column in cursor.description]
-                    rows = cursor.fetchall()
-                    sonuclar = [dict(zip(kolonlar, row)) for row in rows]
+                    sonuclar = [tuple(row) for row in cursor.fetchmany(SQL_LAB_MAX_ROWS)]
                 else:
-                    conn.commit()
-                    flash('Sorgu basarili calistirildi (etkilenen satir var).', 'success')
-            except Exception as e:
-                flash(f'Hata: {str(e)}', 'error')
+                    flash('Komut çalıştı ancak bu ekranda değişiklikler kaydedilmez, geri alındı.', 'warning')
+            except pyodbc.Error as e:
+                flash(f'Hata: {e}', 'error')
             finally:
+                conn.rollback()
                 conn.close()
-    
-    return render_template('ozel_sorgu.html', sonuclar=sonuclar, kolonlar=kolonlar, sorgu_metni=sorgu_metni)
+    return render_template('ozel_sorgu.html', sonuclar=sonuclar, kolonlar=kolonlar,
+                           sorgu_metni=sorgu_metni, csrf_token=get_csrf_token())
+
 
 @app.route('/scout-detay/<int:scout_id>')
 def scout_detay(scout_id):
@@ -420,5 +492,5 @@ def scoutlar():
     return render_template('scoutlar.html', scoutlar=scoutlar_listesi)
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=os.getenv('FLASK_DEBUG', '0') == '1', host='127.0.0.1', port=5000)
 

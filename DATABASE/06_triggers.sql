@@ -12,7 +12,7 @@ BEGIN
     -- Rapor/not gibi alakasız güncellemeler elle çıkarılan hedefi geri eklemez.
     IF NOT UPDATE(Sozlesme_Bitis) RETURN;
     INSERT INTO Transfer_Hedefleri (oyuncu_id, Onerilen_Bedel, Durum, Etiket)
-    SELECT i.oyuncu_id, i.Piyarsa_Degeri, N'İzleniyor', N'Sözleşmesi 6 Ay İçinde Bitecek'
+    SELECT i.oyuncu_id, i.Piyasa_Degeri, N'İzleniyor', N'Sözleşmesi 6 Ay İçinde Bitecek'
     FROM inserted i
     WHERE i.Sozlesme_Bitis BETWEEN CAST(GETDATE() AS DATE)
           AND DATEADD(MONTH, 6, CAST(GETDATE() AS DATE))
@@ -25,4 +25,32 @@ BEGIN
           WHERE th.oyuncu_id = i.oyuncu_id
       );
 END
+GO
+
+
+-- Genel_Not, scout raporlarının ortalamasıdır. Rapor hangi yoldan eklenirse,
+-- düzeltilirse veya silinirse silinsin bu tetikleyici notu eşit tutar.
+CREATE OR ALTER TRIGGER trg_scout_raporu_genel_not
+ON Scout_Raporlari
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE o
+    SET Genel_Not = (SELECT ROUND(AVG(sr.Puan), 2)
+                     FROM Scout_Raporlari sr
+                     WHERE sr.oyuncu_id = o.oyuncu_id)
+    FROM Oyuncular o
+    WHERE o.oyuncu_id IN (SELECT oyuncu_id FROM inserted
+                          UNION
+                          SELECT oyuncu_id FROM deleted);
+END
+GO
+
+-- Tetikleyiciden önce girilmiş kayıtları eşitle; raporu olmayan oyuncuda NULL kalır.
+UPDATE o
+SET Genel_Not = (SELECT ROUND(AVG(sr.Puan), 2)
+                 FROM Scout_Raporlari sr
+                 WHERE sr.oyuncu_id = o.oyuncu_id)
+FROM Oyuncular o;
 GO

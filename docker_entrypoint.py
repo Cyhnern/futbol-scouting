@@ -32,7 +32,10 @@ def main():
         update_labels()
     conn = get_db_connection()
     try:
-        conn.execute('SELECT TOP 1 oyuncu_id FROM Oyuncular').fetchone()
+        conn.execute('SELECT TOP 1 oyuncu_id, Piyasa_Degeri FROM Oyuncular').fetchone()
+        procedure = conn.execute("SELECT OBJECT_ID('sp_yeni_scout_raporu_ekle', 'P')").fetchone()[0]
+        if procedure is None:
+            raise RuntimeError('sp_yeni_scout_raporu_ekle eksik. update_labels.py calistirin.')
     finally:
         conn.close()
     command = sys.argv[1:] or ['gunicorn', '--bind', '0.0.0.0:8000', '--workers', '2', '--threads', '2', '--timeout', '60', '--access-logfile', '-', 'app:app']

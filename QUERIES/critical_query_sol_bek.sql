@@ -15,7 +15,7 @@ SELECT
     o.Soyad,
     (DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) - CASE WHEN MONTH(o.Dogum_Tarihi) * 100 + DAY(o.Dogum_Tarihi) > MONTH(GETDATE()) * 100 + DAY(GETDATE()) THEN 1 ELSE 0 END) AS Yas,
     m.Mevki_Adi,
-    o.Piyarsa_Degeri,
+    o.Piyasa_Degeri,
     o.Sozlesme_Bitis,
     ROUND(AVG(sr.Puan), 2) AS Scout_Ortalama_Puan
 FROM Oyuncular o
@@ -24,12 +24,12 @@ INNER JOIN Scout_Raporlari sr ON o.oyuncu_id = sr.oyuncu_id
 WHERE
     m.Mevki_Adi = N'Sol Bek'
     AND (DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) - CASE WHEN MONTH(o.Dogum_Tarihi) * 100 + DAY(o.Dogum_Tarihi) > MONTH(GETDATE()) * 100 + DAY(GETDATE()) THEN 1 ELSE 0 END) < 23
-    AND o.Piyarsa_Degeri < 2000000
+    AND o.Piyasa_Degeri < 2000000
     AND o.Sozlesme_Bitis <= DATEADD(MONTH, 6, CAST(GETDATE() AS DATE))
     AND o.Sozlesme_Bitis >= CAST(GETDATE() AS DATE)
 GROUP BY
     o.oyuncu_id, o.Ad, o.Soyad, o.Dogum_Tarihi,
-    m.Mevki_Adi, o.Piyarsa_Degeri, o.Sozlesme_Bitis
+    m.Mevki_Adi, o.Piyasa_Degeri, o.Sozlesme_Bitis
 HAVING
     AVG(sr.Puan) > 8.5
 ORDER BY

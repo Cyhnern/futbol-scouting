@@ -11,12 +11,13 @@
             </div>
             <div class="card-body">
                 <form method="POST" action="{{ url_for('rapor_ekle') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <div class="mb-3">
                         <label for="rapor-scout_id" class="form-label">Scout <span class="text-danger">*</span></label>
                         <select id="rapor-scout_id" name="scout_id" class="form-select" required>
                             <option value="">Scout seçin</option>
                             {% for s in scoutlar %}
-                            <option value="{{ s.scout_id }}">{{ s.Ad }} {{ s.Soyad }}</option>
+                            <option value="{{ s.scout_id }}" {{ 'selected' if form.scout_id == s.scout_id|string }}>{{ s.Ad }} {{ s.Soyad }} — {{ s.Takim_Adi }} (#{{ s.scout_id }})</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -26,24 +27,24 @@
                         <select id="rapor-oyuncu_id" name="oyuncu_id" class="form-select" required>
                             <option value="">Oyuncu seçin</option>
                             {% for o in oyuncular %}
-                            <option value="{{ o.oyuncu_id }}">{{ o.Ad }} {{ o.Soyad }}</option>
+                            <option value="{{ o.oyuncu_id }}" {{ 'selected' if form.oyuncu_id == o.oyuncu_id|string }}>{{ o.Ad }} {{ o.Soyad }} — {{ o.Takim_Adi }} (#{{ o.oyuncu_id }})</option>
                             {% endfor %}
                         </select>
                     </div>
 
                     <div class="mb-3">
                         <label for="rapor-puan" class="form-label">Puan (1-10) <span class="text-danger">*</span></label>
-                        <input type="number" id="rapor-puan" name="puan" class="form-control" min="1" max="10" step="0.1" required>
+                        <input type="number" id="rapor-puan" name="puan" class="form-control" min="1" max="10" step="0.1" value="{{ form.puan or '' }}" required>
                     </div>
 
                     <div class="mb-3">
                         <label for="rapor-teknik_yorum" class="form-label">Teknik Yorum</label>
-                        <textarea id="rapor-teknik_yorum" name="teknik_yorum" class="form-control" rows="3"></textarea>
+                        <textarea id="rapor-teknik_yorum" name="teknik_yorum" class="form-control" rows="3">{{ form.teknik_yorum or '' }}</textarea>
                     </div>
 
                     <div class="mb-3">
                         <label for="rapor-mental_yorum" class="form-label">Mental Yorum</label>
-                        <textarea id="rapor-mental_yorum" name="mental_yorum" class="form-control" rows="3"></textarea>
+                        <textarea id="rapor-mental_yorum" name="mental_yorum" class="form-control" rows="3">{{ form.mental_yorum or '' }}</textarea>
                     </div>
 
                     <div class="d-grid gap-2">

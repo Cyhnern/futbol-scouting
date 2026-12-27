@@ -4,7 +4,12 @@ from app import app, get_db_connection
 conn = get_db_connection()
 try:
     cursor = conn.cursor()
-    player = cursor.execute("SELECT TOP 1 oyuncu_id FROM Oyuncular ORDER BY oyuncu_id").fetchone()[0]
+    first = cursor.execute("SELECT TOP 1 oyuncu_id FROM Oyuncular ORDER BY oyuncu_id").fetchone()
+    if first is None:
+        raise SystemExit("ATLANDI: Oyuncular tablosu boş; bu kontrol en az bir oyuncu ister.")
+    player = first[0]
+    # Tarih zaten altı ay sonrasıysa tetikleyici çalışmaz; önce aralık dışına al.
+    cursor.execute("UPDATE Oyuncular SET Sozlesme_Bitis=DATEADD(YEAR,2,GETDATE()) WHERE oyuncu_id=?", player)
     # Mevcut hedefler sadece bu işlem içinde gizlenir; finally rollback hepsini geri getirir.
     cursor.execute("DELETE FROM Transfer_Hedefleri WHERE oyuncu_id=?", player)
     cursor.execute("UPDATE Oyuncular SET Sozlesme_Bitis=DATEADD(MONTH,6,CAST(GETDATE() AS DATE)) WHERE oyuncu_id=?", player)
@@ -34,7 +39,10 @@ client = app.test_client()
 conn = get_db_connection()
 try:
     player = conn.execute("SELECT TOP 1 oyuncu_id FROM Oyuncular").fetchone()[0]
-    scout = conn.execute("SELECT TOP 1 scout_id FROM Scoutlar").fetchone()[0]
+    first_scout = conn.execute("SELECT TOP 1 scout_id FROM Scoutlar").fetchone()
+    if first_scout is None:
+        raise SystemExit("ATLANDI: Scoutlar tablosu boş; sayfa kontrolü en az bir scout ister.")
+    scout = first_scout[0]
 finally:
     conn.close()
 for path in ("/", "/oyuncular", f"/oyuncu/{player}", "/scoutlar", f"/scout-detay/{scout}", "/transfer-hedefleri", "/kritik-sorgu", "/kritik-sorgu?max_yas=23&max_deger=2000000", "/rapor-ekle"):

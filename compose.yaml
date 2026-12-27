@@ -38,6 +38,7 @@ services:
       DB_TRUST_SERVER_CERTIFICATE: "yes"
       FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?Set FLASK_SECRET_KEY in .env}
       AUTO_INIT_DB: "true"
+      ENABLE_SQL_LAB: ${ENABLE_SQL_LAB:-false}
     depends_on:
       db:
         condition: service_healthy

@@ -24,9 +24,9 @@
                     <li class="list-group-item"><strong>Uyruk:</strong> {{ oyuncu.Ulke_Adi }}</li>
                     <li class="list-group-item"><strong>Doğum Tarihi:</strong> {{ oyuncu.Dogum_Tarihi.strftime('%d.%m.%Y') if oyuncu.Dogum_Tarihi else '-' }}</li>
                     <li class="list-group-item"><strong>Yaş:</strong> {{ oyuncu.Dogum_Tarihi|age if oyuncu.Dogum_Tarihi else '-' }}</li>
-                    <li class="list-group-item"><strong>Boy:</strong> {{ oyuncu.Boy }} m</li>
-                    <li class="list-group-item"><strong>Kilo:</strong> {{ oyuncu.Kilo }} kg</li>
-                    <li class="list-group-item"><strong>Piyasa Değeri:</strong> € {{ "{:,.2f}".format(oyuncu.Piyarsa_Degeri) }}</li>
+                    <li class="list-group-item"><strong>Boy:</strong> {{ oyuncu.Boy ~ ' m' if oyuncu.Boy is not none else '-' }}</li>
+                    <li class="list-group-item"><strong>Kilo:</strong> {{ oyuncu.Kilo ~ ' kg' if oyuncu.Kilo is not none else '-' }}</li>
+                    <li class="list-group-item"><strong>Piyasa Değeri:</strong> € {{ "{:,.2f}".format(oyuncu.Piyasa_Degeri) }}</li>
                     <li class="list-group-item"><strong>Sözleşme Bitiş:</strong> {{ oyuncu.Sozlesme_Bitis.strftime('%d.%m.%Y') if oyuncu.Sozlesme_Bitis else '-' }}</li>
                     <li class="list-group-item"><strong>Genel Not:</strong>
                         {{ score(oyuncu.Genel_Not) }}
@@ -91,10 +91,10 @@
                             {% for i in istatistikler %}
                             <tr>
                                 <td>{{ i.Mac_Tarihi.strftime('%d.%m.%Y') }}</td>
-                                <td>{{ i.Calisma_Suresi or '-' }}</td>
-                                <td>{{ i.Gol or 0 }}</td>
-                                <td>{{ i.Asist or 0 }}</td>
-                                <td>{{ "%.1f"|format(i.Pas_Yuzdesi) if i.Pas_Yuzdesi else '-' }}</td>
+                                <td>{{ i.Calisma_Suresi if i.Calisma_Suresi is not none else '-' }}</td>
+                                <td>{{ i.Gol if i.Gol is not none else '-' }}</td>
+                                <td>{{ i.Asist if i.Asist is not none else '-' }}</td>
+                                <td>{{ "%.1f"|format(i.Pas_Yuzdesi) if i.Pas_Yuzdesi is not none else '-' }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>

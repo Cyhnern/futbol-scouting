@@ -50,7 +50,7 @@
                                     {{ o.Dogum_Tarihi|age if o.Dogum_Tarihi else '-' }}
                                 </td>
                                 <td>{{ o.Takim_Adi }}</td>
-                                <td class="fw-bold text-warning">{{ "{:,.0f}".format(o.Piyarsa_Degeri) if o.Piyarsa_Degeri is not none else '-' }}</td>
+                                <td class="fw-bold text-warning">{{ "{:,.0f}".format(o.Piyasa_Degeri) if o.Piyasa_Degeri is not none else '-' }}</td>
                                 <td>{{ o.Sozlesme_Bitis.strftime('%d.%m.%Y') if o.Sozlesme_Bitis else '-' }}</td>
                                 <td>{{ score(o.Genel_Not) }}</td>
                                 <td>

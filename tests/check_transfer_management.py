@@ -25,14 +25,17 @@ conn = get_db_connection()
 try:
     cursor = conn.cursor()
     total_players = cursor.execute('SELECT COUNT(*) FROM Oyuncular').fetchone()[0]
-    player = cursor.execute('SELECT TOP 1 oyuncu_id FROM Oyuncular ORDER BY oyuncu_id').fetchone()[0]
+    first = cursor.execute('SELECT TOP 1 oyuncu_id FROM Oyuncular ORDER BY oyuncu_id').fetchone()
+    if first is None:
+        raise SystemExit('ATLANDI: Oyuncular tablosu boş; bu kontrol en az bir oyuncu ister.')
+    player = first[0]
     cursor.execute('UPDATE Oyuncular SET Sozlesme_Bitis=DATEADD(DAY,1,CAST(GETDATE() AS DATE)) WHERE oyuncu_id=?', player)
     cursor.execute('DELETE FROM Transfer_Hedefleri WHERE oyuncu_id=?', player)
     client = app.test_client()
     with patch('app.get_db_connection', return_value=TransactionConnection(conn)):
         assert client.get('/transfer-hedefleri').status_code == 200
         with client.session_transaction() as session:
-            token = session['transfer_csrf']
+            token = session['csrf_token']
         form = dict(csrf_token=token, oyuncu_id=str(player), onerilen_bedel='0', etiket='Manuel test hedefi')
         assert client.post('/transfer-hedefleri/ekle', data={**form, 'csrf_token': ''}).status_code == 400
         assert client.post('/transfer-hedefleri/ekle', data={**form, 'csrf_token': 'geçersiz'}).status_code == 400

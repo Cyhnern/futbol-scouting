@@ -58,13 +58,13 @@ CREATE TABLE Oyuncular (
     Uyruk_ulke_id INT NOT NULL,
     Takim_id INT NOT NULL,
     Mevki_id INT NOT NULL,
-    Piyarsa_Degeri DECIMAL(15,2) NOT NULL DEFAULT 0,
+    Piyasa_Degeri DECIMAL(15,2) NOT NULL DEFAULT 0,
     Sozlesme_Bitis DATE NULL,
-    Genel_Not DECIMAL(4,2) NULL DEFAULT 0,
+    Genel_Not DECIMAL(4,2) NULL,  -- rapor ortalaması; tetikleyici günceller, rapor yoksa NULL
     CONSTRAINT fk_oyuncu_uyruk FOREIGN KEY (Uyruk_ulke_id) REFERENCES Ulke(ulke_id),
     CONSTRAINT fk_oyuncu_takim FOREIGN KEY (Takim_id) REFERENCES Takimlar(takim_id),
     CONSTRAINT fk_oyuncu_mevki FOREIGN KEY (Mevki_id) REFERENCES Mevkiler(mevki_id),
-    CONSTRAINT chk_piyarsa CHECK (Piyarsa_Degeri >= 0),
+    CONSTRAINT chk_piyasa CHECK (Piyasa_Degeri >= 0),
     CONSTRAINT chk_genel_not CHECK (Genel_Not >= 0 AND Genel_Not <= 10)
 );
 GO
@@ -104,6 +104,7 @@ CREATE TABLE Mac_Istatistikleri (
     Asist INT NULL DEFAULT 0,
     CONSTRAINT fk_ist_mac FOREIGN KEY (mac_id) REFERENCES Maclar(mac_id),
     CONSTRAINT fk_ist_oyuncu FOREIGN KEY (oyuncu_id) REFERENCES Oyuncular(oyuncu_id),
+    CONSTRAINT uq_ist_mac_oyuncu UNIQUE (mac_id, oyuncu_id),
     CONSTRAINT chk_sure CHECK (Calisma_Suresi >= 0 AND Calisma_Suresi <= 120),
     CONSTRAINT chk_pas CHECK (Pas_Yuzdesi >= 0 AND Pas_Yuzdesi <= 100)
 );
@@ -127,10 +128,12 @@ CREATE TABLE Transfer_Hedefleri (
     hedef_id INT IDENTITY(1,1) PRIMARY KEY,
     oyuncu_id INT NOT NULL,
     Onerilen_Bedel DECIMAL(15,2) NULL,
-    Durum NVARCHAR(50) NOT NULL DEFAULT 'İzleniyor',
+    Durum NVARCHAR(50) NOT NULL DEFAULT N'İzleniyor',
     Etiket NVARCHAR(100) NULL,
     Eklenme_Tarihi DATETIME NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT fk_hedef_oyuncu FOREIGN KEY (oyuncu_id) REFERENCES Oyuncular(oyuncu_id)
+    CONSTRAINT fk_hedef_oyuncu FOREIGN KEY (oyuncu_id) REFERENCES Oyuncular(oyuncu_id),
+    CONSTRAINT uq_hedef_oyuncu UNIQUE (oyuncu_id),
+    CONSTRAINT chk_onerilen_bedel CHECK (Onerilen_Bedel >= 0)
 );
 GO
 
