@@ -23,7 +23,7 @@ class SetupTests(unittest.TestCase):
         setup_db.setup_database()
         statements = [call.args[0] for call in conn.execute.call_args_list]
         self.assertTrue(any("CREATE TABLE Oyuncular" in sql for sql in statements))
-        self.assertTrue(any("CREATE OR ALTER PROCEDURE sp_yeni_scout_raporu_ekle" in sql for sql in statements))
+        self.assertTrue(any("CREATE OR ALTER PROCEDURE dbo.sp_yeni_scout_raporu_ekle" in sql for sql in statements))
         self.assertTrue(any("CREATE OR ALTER TRIGGER" in sql for sql in statements))
         self.assertFalse(any("DROP DATABASE" in str(call) for call in master.execute.call_args_list))
         conn.commit.assert_called_once()

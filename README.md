@@ -379,9 +379,42 @@ futbol-scouting/
 ├── update_labels.py           # Mevcut veritabanında görünüm/tetikleyici güncellemesi
 ├── generate_real_players.py   # Mevcut demo verisini değiştirip 200 oyuncu üretir
 ├── generate_200_players.py    # Mevcutlara 200 oyuncu daha ekler
-├── DATABASE/                  # İlk kurulum için altı SQL dosyası
-├── QUERIES/                   # Kritik sol bek sorgusu
+├── DATABASE/                  # SQL Server şema, veri, yordam, trigger ve yükseltme
+├── QUERIES/                   # Kritik sorgu, API filtre örneği ve transaction demosu
 ├── static/                    # Ortak CSS teması ve mobil menü JavaScript dosyası
 ├── templates/                 # HTML sayfaları
 └── tests/                     # Mantık ve bağlantı kontrolleri
 ```
+
+## 11. Ders projesi: T-SQL, Web API ve rapor
+
+Veritabanı dili SQL Server **T-SQL**'dir. Web API Python/Flask, onu kullanan frontend HTML/JavaScript ile yazılmıştır. Oyuncu filtreleri artık `/api/oyuncular`, rapor formu `/api/raporlar` üzerinden çalışır. JavaScript kapalıysa HTML formları kullanılabilir. Endpoint'ler, JSON örnekleri ve CSRF adımları: [API rehberi](docs/API.md).
+
+Yordam rapor ekleme ve tetikleyicinin genel not güncellemesini aynı transaction içinde yürütür. `BEGIN TRANSACTION`, `COMMIT`, `TRY/CATCH`, `ROLLBACK` içeren SSMS gösterimi: [transaction_demo.sql](QUERIES/transaction_demo.sql). Gösterimi yalnızca ayrı demo/test veritabanında çalıştırın. Gerçek çalışma verilerini hedeflemeyin. Açıklama: [transaction rehberi](docs/TRANSACTION.md).
+
+Mevcut kurulumda yeni yordamı almak için:
+
+```powershell
+.\.venv\Scripts\python.exe update_labels.py
+```
+
+Docker'da `docker compose up --build -d` açılışta bu güncellemeyi uygular. Sıfırdan **SSMS ile elle** kurulumda önce `DATABASE/00_create_database.sql`, sonra `01`-`06` dosyalarını sırayla çalıştırın. **01 dosyası mevcut tabloları siler; dolu veritabanında kullanmayın.** Mevcut veri için `update_labels.py` kullanın. `07_upgrade_existing.sql` sıfırdan kurulumun devamı değildir; mevcut şema yükseltmesidir.
+
+Ek kontroller (hazır test veritabanında):
+
+```bash
+python -m tests.check_api
+python -m tests.check_report_procedure
+python -m tests.check_transaction_demo
+```
+
+PDF taslağı [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR_TASLAK.md](docs/RAPOR_TASLAK.md) dosyasındadır. Kapaktaki grup/öğrenci/ders sorumlusu alanları kullanıcı bilgileri gelince doldurulacaktır. Tam rapor şablonuyla son biçim kontrolü ve eksik olarak işaretlenen görseller tamamlanmadan teslim sürümü sayılmamalıdır. SQL kodları PDF'ye metin olarak eklenir.
+
+PDF'yi yeniden üretmek için uygulama sanal ortamından ayrı, isteğe bağlı rapor bağımlılıklarını kurun:
+
+```bash
+python -m pip install -r requirements-report.txt
+python docs/build_report.py
+```
+
+Üretici Windows'ta Times New Roman/Courier New, Linux/Mac'te DejaVu Serif/Mono fontlarını arar. `REPORT_FONT_DIR` ile `.ttf` dosyalarının klasörü belirtilebilir. Test kanıtları `docs/evidence` içindedir; yeniden üretmek testleri otomatik çalıştırmaz. Kendi denemenizin sonuç ve görsellerini yenilerseniz rapor metnindeki kanıt ortamını da kontrol edin.

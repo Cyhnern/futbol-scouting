@@ -5,13 +5,14 @@
 {% from "macros.html" import score %}
 
 {% block content %}
-<form class="filter-strip row g-3 mx-0" method="get" action="{{ url_for('oyuncular') }}">
-    <div class="col-md-4"><label for="oyuncu-mevki" class="form-label">Mevki</label><select class="form-select" id="oyuncu-mevki" name="mevki"><option value="">Tüm mevkiler</option>{% for m in mevkiler %}<option value="{{ m.Mevki_Adi }}" {{ 'selected' if secili_mevki == m.Mevki_Adi }}>{{ m.Mevki_Adi }}</option>{% endfor %}</select></div>
-    <div class="col-md-2"><label for="oyuncu-yas" class="form-label">En fazla yaş</label><input class="form-control" id="oyuncu-yas" type="number" min="0" max="100" name="max_yas" placeholder="Örn: 23" value="{{ secili_max_yas or '' }}"></div>
-    <div class="col-md-3"><label for="oyuncu-deger" class="form-label">En fazla piyasa değeri (€)</label><input class="form-control" id="oyuncu-deger" type="number" min="0" step="0.01" name="max_deger" placeholder="Örn: 2000000" value="{{ secili_max_deger or '' }}"></div>
-    <div class="col-md-3 d-flex align-items-end gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i>Filtrele</button><a class="btn btn-outline-secondary" href="{{ url_for('oyuncular') }}" aria-label="Oyuncu filtrelerini temizle"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Temizle</a></div>
+<div class="alert alert-danger" data-api-players-feedback role="alert" hidden></div>
+<form class="filter-strip row g-3 mx-0" method="get" action="{{ url_for('oyuncular') }}" data-api-player-filters data-api-url="{{ url_for('api.player_list') }}" data-player-url="{{ url_for('oyuncu_detay', oyuncu_id=0) }}">
+    <div class="col-xl-4 col-md-6"><label for="oyuncu-mevki" class="form-label">Mevki</label><select class="form-select" id="oyuncu-mevki" name="mevki"><option value="">Tüm mevkiler</option>{% for m in mevkiler %}<option value="{{ m.Mevki_Adi }}" {{ 'selected' if secili_mevki == m.Mevki_Adi }}>{{ m.Mevki_Adi }}</option>{% endfor %}</select></div>
+    <div class="col-xl-2 col-md-6"><label for="oyuncu-yas" class="form-label">En fazla yaş</label><input class="form-control" id="oyuncu-yas" type="number" min="0" max="100" name="max_yas" placeholder="Örn: 23" value="{{ secili_max_yas or '' }}"></div>
+    <div class="col-xl-3 col-md-6"><label for="oyuncu-deger" class="form-label">En fazla piyasa değeri (€)</label><input class="form-control" id="oyuncu-deger" type="number" min="0" step="0.01" name="max_deger" placeholder="Örn: 2000000" value="{{ secili_max_deger or '' }}"></div>
+    <div class="col-xl-3 col-md-6 d-flex align-items-end gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i>Filtrele</button><a class="btn btn-outline-secondary" href="{{ url_for('oyuncular') }}" aria-label="Oyuncu filtrelerini temizle"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Temizle</a></div>
 </form>
-<div class="result-summary"><strong>{{ oyuncular|length }}</strong> oyuncu listeleniyor</div>
+<div class="result-summary"><strong data-api-player-count>{{ oyuncular|length }}</strong> oyuncu listeleniyor</div>
 
 <div class="row">
     <div class="col-12">
@@ -20,7 +21,6 @@
                 <h5 class="mb-0"><i class="bi bi-table me-2"></i>Oyuncu Listesi</h5>
             </div>
             <div class="card-body">
-                {% if oyuncular %}
                 <div class="table-responsive">
                     <table class="table table-hover table-striped">
                         <thead>
@@ -36,7 +36,7 @@
                                 <th>İşlem</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody data-api-players-body>
                             {% for o in oyuncular %}
                             <tr>
                                 <td>{{ loop.index }}</td>
@@ -59,13 +59,12 @@
                                     </a>
                                 </td>
                             </tr>
+                            {% else %}
+                            <tr><td colspan="9" class="text-muted text-center py-4">Seçtiğiniz filtrelere uygun oyuncu bulunamadı.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-                {% else %}
-                <p class="text-muted text-center py-4">Henüz oyuncu bulunamadı.</p>
-                {% endif %}
             </div>
         </div>
     </div>

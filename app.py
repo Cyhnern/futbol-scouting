@@ -6,6 +6,10 @@ import secrets
 import hmac
 import os
 from database import DB_CONFIG, get_db_connection
+from report_sql import ADD_REPORT_SQL
+from scouting_queries import AGE_SQL, select_players
+from validation import parse_id, parse_score
+from api import register_api
 
 
 def calculate_age(birth_date, today=None):
@@ -15,7 +19,6 @@ def calculate_age(birth_date, today=None):
     return today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
 
 
-AGE_SQL = "(DATEDIFF(YEAR, o.Dogum_Tarihi, GETDATE()) - CASE WHEN MONTH(o.Dogum_Tarihi) * 100 + DAY(o.Dogum_Tarihi) > MONTH(GETDATE()) * 100 + DAY(GETDATE()) THEN 1 ELSE 0 END)"
 
 app = Flask(__name__)
 app.jinja_env.filters['age'] = calculate_age
@@ -70,27 +73,7 @@ def oyuncular():
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
-        query = """
-            SELECT o.oyuncu_id, o.Ad, o.Soyad, o.Dogum_Tarihi,
-                   m.Mevki_Adi, o.Piyasa_Degeri, o.Sozlesme_Bitis,
-                   o.Genel_Not, t.Takim_Adi
-            FROM Oyuncular o
-            JOIN Mevkiler m ON o.Mevki_id = m.mevki_id
-            JOIN Takimlar t ON o.Takim_id = t.takim_id
-            WHERE 1=1
-        """
-        params = []
-        if mevki:
-            query += " AND m.Mevki_Adi = ?"
-            params.append(mevki)
-        if max_deger is not None:
-            query += " AND o.Piyasa_Degeri <= ?"
-            params.append(max_deger)
-        if max_yas is not None:
-            query += f" AND {AGE_SQL} <= ?"
-            params.append(max_yas)
-        query += " ORDER BY o.oyuncu_id"
-        cursor.execute(query, params)
+        select_players(cursor, mevki, max_yas, max_deger)
         oyuncular_listesi = rows_to_dicts(cursor, cursor.fetchall())
         cursor.execute("SELECT Mevki_Adi FROM Mevkiler ORDER BY Mevki_Adi")
         mevkiler = rows_to_dicts(cursor, cursor.fetchall())
@@ -158,21 +141,6 @@ def validate_csrf():
         abort(400, description='Formun süresi dolmuş. Sayfayı yenileyip tekrar deneyin.')
 
 
-def parse_id(text):
-    value = int(text or '')
-    if not 0 < value <= 2147483647:
-        raise ValueError
-    return value
-
-
-def parse_score(text):
-    """1-10 arası, en fazla bir ondalıklı puan; veritabanındaki DECIMAL(3,1) ile aynı kural."""
-    value = Decimal(text or '')
-    if not value.is_finite() or not 1 <= value <= 10 or value != value.quantize(Decimal('0.1')):
-        raise ValueError
-    return value
-
-
 def parse_player_filters():
     """Yaş ve değer filtrelerini okur; geçersiz filtre uyarıyla yok sayılır."""
     max_yas = max_deger = None
@@ -195,15 +163,6 @@ def parse_player_filters():
             max_deger = None
             flash('Piyasa değeri filtresi geçerli bir sayı olmalı; filtre uygulanmadı.', 'error')
     return max_yas, max_deger
-
-
-# OUTPUT parametresi yerel değişkene alınır, sonra SELECT ile okunur.
-ADD_REPORT_SQL = """
-    SET NOCOUNT ON;
-    DECLARE @yeni_not DECIMAL(4,2);
-    EXEC sp_yeni_scout_raporu_ekle ?, ?, ?, ?, ?, @yeni_not OUTPUT;
-    SELECT @yeni_not AS Yeni_Genel_Not;
-"""
 
 
 @app.route('/rapor-ekle', methods=['GET', 'POST'])
@@ -490,6 +449,9 @@ def scoutlar():
     finally:
         conn.close()
     return render_template('scoutlar.html', scoutlar=scoutlar_listesi)
+
+register_api(app)
+
 
 if __name__ == '__main__':
     app.run(debug=os.getenv('FLASK_DEBUG', '0') == '1', host='127.0.0.1', port=5000)

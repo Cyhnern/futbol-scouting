@@ -10,7 +10,8 @@
                 <h5 class="mb-0"><i class="bi bi-file-earmark-person me-2"></i>Yeni Scout Raporu Ekle</h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ url_for('rapor_ekle') }}">
+                <div class="alert" data-api-report-feedback role="status" hidden></div>
+                <form method="POST" action="{{ url_for('rapor_ekle') }}" data-api-report data-api-url="{{ url_for('api.add_report') }}" data-player-url="{{ url_for('oyuncu_detay', oyuncu_id=0) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <div class="mb-3">
                         <label for="rapor-scout_id" class="form-label">Scout <span class="text-danger">*</span></label>

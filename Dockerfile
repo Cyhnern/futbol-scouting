@@ -16,6 +16,7 @@ COPY ${APP_DIR}/templates ./templates
 COPY ${APP_DIR}/static ./static
 COPY ${APP_DIR}/tests ./tests
 COPY DATABASE ./DATABASE
+COPY QUERIES ./QUERIES
 RUN useradd --create-home --uid 10001 scout
 USER scout
 EXPOSE 8000

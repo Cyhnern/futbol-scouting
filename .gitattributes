@@ -1,0 +1,4 @@
+# PDF xref offsets must not change with Windows line-ending conversion.
+*.pdf binary
+*.png binary
+*.jpg binary

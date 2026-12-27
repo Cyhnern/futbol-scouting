@@ -1,0 +1,19 @@
+[
+  {
+    "Test": "10.3 COMMIT BASARILI",
+    "Onceki_Rapor_Sayisi": 3,
+    "Sonraki_Rapor_Sayisi": 4,
+    "Yeni_Genel_Not": "8.63"
+  },
+  {
+    "Test": "10.4 ROLLBACK BASARILI",
+    "Beklenen_Hata": 51010,
+    "Rapor_Sayisi": 4,
+    "Korunan_Genel_Not": "8.63",
+    "Acik_Transaction_Sayisi": 0
+  },
+  {
+    "Test": "DEMO VERISI TEMIZLENDI",
+    "Rapor_Sayisi": 3
+  }
+]

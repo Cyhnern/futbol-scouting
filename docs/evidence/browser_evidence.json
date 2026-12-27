@@ -1,0 +1,10 @@
+{
+  "filters": {
+    "allAgesValid": true,
+    "apiUrl": "/api/oyuncular",
+    "result": "4 oyuncu listeleniyor",
+    "currentUrl": "http://localhost:5050/oyuncular?mevki=&max_yas=23&max_deger="
+  },
+  "reportMessage": "Scout raporu kaydedildi. Yeni genel not: 8.55. Oyuncu profilini aç",
+  "environment": "Isolated SQL Server 2025 Express Docker test database"
+}

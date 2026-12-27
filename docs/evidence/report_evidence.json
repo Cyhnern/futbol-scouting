@@ -1,0 +1,32 @@
+[
+  {
+    "Test": "Yordam ve OUTPUT",
+    "Onceki_Rapor": 4,
+    "Sonraki_Rapor": 5,
+    "OUTPUT": "8.74",
+    "Genel_Not": "8.74",
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Trigger UPDATE",
+    "Genel_Not": "1.00",
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Trigger DELETE",
+    "Genel_Not": null,
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Gecersiz puan",
+    "Sonuc": "REDDEDILDI"
+  },
+  {
+    "Test": "Gecersiz scout",
+    "Sonuc": "REDDEDILDI"
+  },
+  {
+    "Test": "Gecersiz oyuncu",
+    "Sonuc": "REDDEDILDI"
+  }
+]
