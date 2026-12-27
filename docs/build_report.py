@@ -109,8 +109,8 @@ def report_table(headers, rows, widths=None):
         ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#dce5f2')),
         ('GRID', (0,0), (-1,-1), .4, colors.HexColor('#aab6c6')),
         ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('TOPPADDING', (0,0), (-1,-1), 6),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 6),
+        ('TOPPADDING', (0,0), (-1,-1), 4 if len(rows)>15 else 6),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4 if len(rows)>15 else 6),
     ]))
     story.extend([table, Spacer(1, 5*mm)])
     markdown.extend(['| ' + ' | '.join(map(str, headers)) + ' |',
@@ -242,7 +242,7 @@ heading('1. GİRİŞ VE PROJE TANIMI')
 heading('1.1 Projenin Amacı ve Kapsamı', 2)
 para('Bu proje, futbol kulüplerinin oyuncu gözlemlerini, scout raporlarını ve transfer hedeflerini ilişkisel bir veritabanında yönetmek amacıyla geliştirilmiştir. Oyuncular mevki, yaş ve piyasa değerine göre aranır; scout değerlendirmeleri puan ve yorumlarıyla saklanır. Yönetici transfer hedefi ekleyebilir ve çıkarabilir.')
 para('Veritabanı Microsoft SQL Server, sorgu dili T-SQL, uygulama sunucusu Python/Flask, arayüz HTML/CSS/JavaScript kullanır. Docker kurulumu uygulama ile ayrı bir SQL Server Express test ortamı sağlar. İş verileri JSON dosyalarında veya tarayıcı depolamasında tutulmaz.')
-para('Bu belge, 2026_VeriTabani_Donem_Projesi_Rapor_Formati_Guncel.docx şablonunun 1-13 bölümleri esas alınarak hazırlanmıştır. Grup numarası, teslim tarihi ve önerilen ekip incelemelerinin durumu teslim öncesinde doğrulanmalıdır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.3’teki kullanıcı tarafından sağlanan SSMS diyagramı ise yerel SQL Server veritabanına aittir.')
+para('Bu belge, 2026_VeriTabani_Donem_Projesi_Rapor_Formati_Guncel.docx şablonunun 1-13 bölümleri esas alınarak hazırlanmıştır. Kapaktaki grup numarası ve teslim tarihi teslim öncesinde doldurulmalıdır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.3’teki kullanıcı tarafından sağlanan SSMS diyagramı ise yerel SQL Server veritabanına aittir.')
 
 heading('1.2 Hedef Kullanıcılar', 2)
 para('Scoutlar oyuncu gözlemleri ve raporlarıyla; transfer sorumluları aday listesi, bedel ve durum takibiyle; teknik ekip oyuncu profili ve performans karşılaştırmasıyla ilgilenir. Bu roller kullanım senaryosudur; mevcut yerel ders demosunda ayrı kullanıcı hesabı ve rol tabanlı erişim sistemi uygulanmamıştır. Proje canlı transfer sözleşmesi, ödeme veya gerçek zamanlı veri sağlayıcısı içermez.')
@@ -437,11 +437,11 @@ for screenshot in ['frontend_target_add.png', 'frontend_target_update.png',
 
 heading('12. TAKIM ÇALIŞMASI VE GÖREV DAĞILIMI')
 heading('12.1 Takım Üyeleri ve Rolleri', 2)
-para('Geliştirme ve entegrasyon Ceyhun Eren tarafından yürütülmüştür. Aşağıdaki inceleme ve sunum görevleri ekip için önerilen iş paylaşımıdır; henüz yapılmamış incelemeler tamamlanmış katkı olarak gösterilmez.')
-report_table(['Takım Üyesi','Öğrenci No','Rol ve Durum'], [
- ('Azra Bozkale','260260132','Önerilen: E-R modeli, ilişkisel şemalar ve normalizasyon incelemesi; sunum hazırlığı.'),
- ('Derviş İlbey','190260068','Önerilen: SQL testleri, API akışları ve COMMIT/ROLLBACK sunumunun incelemesi.'),
- ('Ceyhun Eren','220260046','Gerçekleştirilen: geliştirme, SQL/Flask/frontend entegrasyonu ve dokümantasyon koordinasyonu.'),
+para('Geliştirme ve entegrasyon Ceyhun Eren tarafından yürütülmüştür. Ekip içi teknik inceleme, sunum ve proje bakım sorumlulukları üç üyeye eşit sayıda iş başlığıyla dağıtılmıştır. Aşağıdaki roller sorumluluk atamasını belirtir; bir incelemenin yapıldığına veya ortak geliştirme katkısına ilişkin tamamlanma beyanı değildir. Sunumda her üye tüm sistemi açıklayabilmeli, kendi sorumluluk alanındaki ayrıntıları ayrıca sunabilmelidir.')
+report_table(['Takım Üyesi','Öğrenci No','Temel Rol ve Sorumluluk Alanı'], [
+ ('Azra Bozkale','260260132','Veri tabanı tasarımı sorumlusu: gereksinimler, E-R modeli, ilişkisel şemalar, normalizasyon, SQL Server şeması ve PK/FK yapısının inceleme ve sunumu (1-6).'),
+ ('Derviş İlbey','190260068','SQL ve iş kuralları sorumlusu: alan kısıtları, örnek veriler, sorgular, saklı yordam, tetikleyiciler ve transaction kodunun inceleme ve sunumu (7-12).'),
+ ('Ceyhun Eren','220260046','Geliştirme ve entegrasyon sorumlusu: COMMIT/ROLLBACK testleri, Web API, frontend, uygulama testleri, rapor ve teslim koordinasyonu (13-18).'),
 ], [36*mm,30*mm,104*mm])
 heading('12.2 Gerçekleştirilen İşler ve Sorumluluk Matrisi', 2)
 jobs = ['Gereksinimlerin belirlenmesi','E-R diyagramı','İlişkisel şemalar','Normalizasyon',
@@ -449,14 +449,15 @@ jobs = ['Gereksinimlerin belirlenmesi','E-R diyagramı','İlişkisel şemalar','
         'SQL sorgu dosyaları','Saklı yordam','Tetikleyiciler','Transaction kodu',
         'COMMIT/ROLLBACK testleri','Web API entegrasyonu','Frontend geliştirme',
         'Uygulama testleri','Rapor ve dokümantasyon','Son kontrol ve teslim']
-report_table(['No','Yapılan İş','Talimat Veren','Gerçekleştiren','Kontrol Eden / Durum'], [
- (i,job,'Ceyhun Eren','Ceyhun Eren',
-  ('Azra Bozkale' if i<=8 else 'Derviş İlbey') + ' (önerilen inceleme; bekliyor)' if i<18
-  else 'Üç üye / teslim bekliyor') for i,job in enumerate(jobs,1)
+para('Talimat veren ve gerçekleştiren sütunları tamamlanmış geliştirme çalışmalarını, kontrol/sunum sütunu ise atanmış ekip sorumluluğunu gösterir. Matris, üyelerin incelemeleri tamamladığı şeklinde yorumlanmamalıdır. Teknik test sonuçları ilgili bölümlerde ayrı kanıtlarla verilmiştir; son teslim grup numarası ve tarih eklenerek yapılır.')
+report_table(['No','Yapılan İş','Talimat Veren','Gerçekleştiren','Kontrol / Sunum Sorumlusu (atanan)'], [
+ (i,job,'Ceyhun Eren', 'Ceyhun Eren' if i<18 else 'Teslim koordinasyonu: Ceyhun Eren',
+  'Azra Bozkale' if i<=6 else 'Derviş İlbey' if i<=12 else 'Ceyhun Eren')
+ for i,job in enumerate(jobs,1)
 ], [9*mm,43*mm,29*mm,29*mm,60*mm])
 heading('13. SONUÇ VE DEĞERLENDİRME')
 para('Proje ilişkisel modelleme, anahtar/kısıt tasarımı ve T-SQL iş mantığını çalışan bir web uygulamasına bağlamaktadır. Kalıcı kimlik ile ekrandaki sıra numarasının ayrılması, doğum gününe göre yaş hesabı ve rapor ortalamasının tetikleyiciyle korunması veri tutarlılığı açısından temel kazanımlardır. Transaction sahipliği ve savepoint kullanımı, Python ve SSMS çağrılarında işlemin yanlışlıkla erken commit edilmesini önler. Docker ortamıyla çalışma verisinden bağımsız doğrulama yapılabilmiştir.')
-para('Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Önerilen ekip incelemeleri, grup numarası ve teslim tarihi teslim öncesinde doğrulanmalıdır.')
+para('Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Teknik çıktıların inceleme ve sunum sorumlulukları Bölüm 12’de dengeli biçimde atanmıştır. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.')
 heading('EK A. KURULUM, DOĞRULAMA VE KAYNAKLAR')
 para('Üç ekip üyesinin kurulum ve GitHub çalışma adımları README.md içindedir. Windows’ta SQL Server Express/SSMS ve ODBC ile yerel kurulum; Docker’da uygulama ve SQL Server birlikte kullanılabilir. Apple Silicon için ARM uygulama konteyneri ve harici x86-64 SQL Server yolu belgelenmiştir. Docker volume verisi ve GitHub kodu farklıdır; git pull veritabanı kayıtlarını eşitlemez.')
 para('Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları bu taslakta gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.')
