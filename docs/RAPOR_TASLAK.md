@@ -236,7 +236,7 @@ GO
 
 ### 6.2 Veritabanı Diyagramı Ekran Görüntüsü
 
-Aşağıdaki görüntü, SQL Server Management Studio 22 içinde yerel futbol_scouting_db veritabanına bağlanılarak alınmıştır. Diagram_0 adıyla kaydedilen diyagramda 10 uygulama tablosu ve yabancı anahtar bağlantıları genel görünümde gösterilir. Ayrıntılı alanlar Bölüm 3, Bölüm 5.2 ve tablo oluşturma SQL kodlarında verilmiştir.
+Aşağıdaki görüntü, kullanıcı tarafından paylaşılan SSMS veritabanı diyagramıdır. Yerel futbol_scouting_db veritabanının 10 uygulama tablosu ve yabancı anahtar bağlantıları genel görünümde gösterilir. Ayrıntılı alanlar Bölüm 3, Bölüm 5.2 ve tablo oluşturma SQL kodlarında verilmiştir.
 
 ![ssms_database_diagram](evidence/ssms_database_diagram.png)
 
