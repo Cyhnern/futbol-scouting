@@ -116,4 +116,33 @@
       }
     });
   }
+
+  document.querySelectorAll('[data-api-target]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      const feedback = document.querySelector('[data-api-target-feedback]');
+      const button = form.querySelector('[type="submit"]');
+      const values = new FormData(form);
+      const method = form.dataset.method;
+      const headers = { Accept: 'application/json', 'X-CSRF-Token': values.get('csrf_token') };
+      const options = { method, credentials: 'same-origin', headers };
+      if (method !== 'DELETE') {
+        const payload = Object.fromEntries([...values.entries()].filter(([key]) => key !== 'csrf_token'));
+        headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(payload);
+      }
+      button.disabled = true;
+      feedback.hidden = true;
+      try {
+        await readResponse(await fetch(form.dataset.apiUrl, options));
+        window.location.assign(form.dataset.successUrl);
+      } catch (error) {
+        feedback.textContent = error.message || 'Transfer işlemi tamamlanamadı.';
+        feedback.hidden = false;
+        feedback.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        button.disabled = false;
+      }
+    });
+  });
 })();

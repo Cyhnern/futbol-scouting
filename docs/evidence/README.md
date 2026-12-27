@@ -12,3 +12,12 @@ Bu klasördeki SQL sonuçları, `scouting-course-test` adlı izole Docker projes
 `ssms_database_diagram.png`, kullanıcının raporda kullanılmasını istediği ve doğrudan paylaştığı SSMS diyagram görselidir; önceki tam pencere görüntüsünün yerine aynen kullanılmıştır. Bu görüntü diğer test kanıtlarından farklı olarak yerel `futbol_scouting_db` veritabanının 10 uygulama tablosunu ve ilişkilerini gösterir. Görsel değiştirilmeden kopyalanmıştır; oyuncu ve rapor kayıtları değiştirilmemiştir. Görüntü PDF'nin 6.2 bölümünde kullanılır; ayrıntılı kolonlar ER görselinde ve metin SQL kodlarında ayrıca bulunur. Rapor üreticisi dosya kaldırılırsa eksik görsel uyarısını korur.
 
 Gösterim yalnız ayrı test veritabanında yeniden çalıştırılmalıdır. Mevcut veri ve tarih değiştikçe sayılar/notlar değişebilir. Test çıktıları uygulamanın kalıcı veri deposu değildir; iş verileri SQL Server'da tutulur.
+
+Güncel ek kanıtlar:
+
+- `target_api_evidence.json`: gerçek SQL Server üzerinde transfer POST/PATCH/DELETE, doğrulama, CSRF, bulunamayan hedef ve HTML fallback güncellemesi; test yazmaları rollback ile geri alınır.
+- `contract_trigger_evidence.json`: iki oyuncuyu kapsayan INSERT, altı ay sınırı, tekillik, manuel çıkarma ve gerçek sözleşme değişimi testleri; rollback ile temizlenir.
+- `browser_target_evidence.json` ve `frontend_target_*.png`: Chrome'da gerçek ekleme, güncelleme ve silme akışı. Test oyuncusu Ali Demir; önerilen bedel 1250000.50, durum Teklif Yapıldı, etiket Chrome API testi. Sunucu günlüğünde JSON API yöntemleri ve başarılı HTTP kodları doğrulanmıştır. Bu görsellerin tamamı ayrı demo veritabanındandır.
+- `contract_trigger_test.png`, `target_api_test.png`: yukarıdaki JSON sonuçlarından üretilen görseller; SSMS ekranı değildir.
+
+Rapor şablonundaki numaralandırmaya uyumla SSMS diyagramı artık Bölüm 6.3'tedir; önceki 6.2 atıfları aynı görseli ifade eder.

@@ -1,0 +1,28 @@
+[
+  {
+    "Test": "Çok satırlı INSERT / tam 6 ay sınırı",
+    "Oyuncu": 2,
+    "Hedef": 2,
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Değişmeyen sözleşme / tekillik",
+    "Hedef": 2,
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Manuel çıkarma + ilgisiz güncelleme",
+    "Hedef": 0,
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Gerçek sözleşme değişimi / yeniden aday",
+    "Hedef": 2,
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Bilinmeyen tarih / görünüm etiketi",
+    "Etiket": null,
+    "Sonuc": "GECTI"
+  }
+]

@@ -12,6 +12,7 @@ from database import get_db_connection
 from report_sql import ADD_REPORT_SQL
 from scouting_queries import select_players
 from validation import parse_id, parse_score
+from transfer_rules import target_changes
 
 api = Blueprint('api', __name__, url_prefix='/api')
 
@@ -127,6 +128,113 @@ def target_list():
     except pyodbc.Error:
         current_app.logger.exception('Transfer API sorgusu başarısız')
         return error('Transfer hedefleri alınamadı.', 503, 'DATABASE_UNAVAILABLE')
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def target_row(cursor, target_id):
+    cursor.execute('SELECT * FROM v_transfer_hedefleri_detay WHERE hedef_id=?', (target_id,))
+    return records(cursor)[0]
+
+
+@api.post('/transfer-hedefleri')
+def add_target():
+    require_csrf()
+    body = request.get_json()
+    try:
+        values = target_changes(body, creating=True)
+        player_id = parse_id(body.get('oyuncu_id'))
+    except (ValueError, TypeError, InvalidOperation):
+        return error('Oyuncu, bedel, durum veya etiket geçersiz.', 400, 'INVALID_TARGET')
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        row = cursor.execute('''
+            SET NOCOUNT ON;
+            INSERT INTO Transfer_Hedefleri (oyuncu_id, Onerilen_Bedel, Durum, Etiket)
+            OUTPUT inserted.hedef_id
+            SELECT o.oyuncu_id, ?, ?, ? FROM Oyuncular o
+            WHERE o.oyuncu_id=? AND NOT EXISTS (
+                SELECT 1 FROM Transfer_Hedefleri th WITH (UPDLOCK, HOLDLOCK)
+                WHERE th.oyuncu_id=o.oyuncu_id
+            )
+        ''', (values['Onerilen_Bedel'], values['Durum'], values['Etiket'], player_id)).fetchone()
+        if row is None:
+            exists = cursor.execute('SELECT 1 FROM Oyuncular WHERE oyuncu_id=?', (player_id,)).fetchone()
+            conn.rollback()
+            return error('Oyuncu zaten hedeflerde.' if exists else 'Oyuncu bulunamadı.',
+                         409 if exists else 404, 'TARGET_EXISTS' if exists else 'PLAYER_NOT_FOUND')
+        data = target_row(cursor, row[0])
+        conn.commit()
+        return jsonify(data=json_value(data), message='Oyuncu transfer hedeflerine eklendi.'), 201
+    except pyodbc.Error as exc:
+        if conn is not None:
+            conn.rollback()
+        if '2601' in str(exc) or '2627' in str(exc):
+            return error('Oyuncu zaten hedeflerde.', 409, 'TARGET_EXISTS')
+        current_app.logger.exception('Transfer hedefi API ekleme işlemi geri alındı')
+        return error('Transfer hedefi kaydedilemedi; işlem geri alındı.', 503, 'DATABASE_UNAVAILABLE')
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@api.patch('/transfer-hedefleri/<int:target_id>')
+def update_target(target_id):
+    require_csrf()
+    if not 0 < target_id <= 2147483647:
+        abort(404, description='Transfer hedefi bulunamadı.')
+    try:
+        changes = target_changes(request.get_json())
+    except (ValueError, TypeError, InvalidOperation):
+        return error('En az bir geçerli bedel, durum veya etiket gönderin.', 400, 'INVALID_TARGET')
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        # Column names come only from target_changes' fixed whitelist.
+        assignments = ', '.join(f'{column}=?' for column in changes)
+        row = cursor.execute(f'''SET NOCOUNT ON;
+            UPDATE Transfer_Hedefleri SET {assignments}
+            OUTPUT inserted.hedef_id WHERE hedef_id=?''', (*changes.values(), target_id)).fetchone()
+        if row is None:
+            conn.rollback()
+            return error('Transfer hedefi bulunamadı.', 404, 'TARGET_NOT_FOUND')
+        data = target_row(cursor, target_id)
+        conn.commit()
+        return jsonify(data=json_value(data), message='Transfer hedefi güncellendi.')
+    except pyodbc.Error:
+        if conn is not None:
+            conn.rollback()
+        current_app.logger.exception('Transfer hedefi API güncellemesi geri alındı')
+        return error('Güncelleme yapılamadı; işlem geri alındı.', 503, 'DATABASE_UNAVAILABLE')
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@api.delete('/transfer-hedefleri/<int:target_id>')
+def delete_target(target_id):
+    require_csrf()
+    if not 0 < target_id <= 2147483647:
+        abort(404, description='Transfer hedefi bulunamadı.')
+    conn = None
+    try:
+        conn = get_db_connection()
+        row = conn.cursor().execute('''SET NOCOUNT ON;
+            DELETE FROM Transfer_Hedefleri OUTPUT deleted.hedef_id WHERE hedef_id=?''', (target_id,)).fetchone()
+        if row is None:
+            conn.rollback()
+            return error('Transfer hedefi bulunamadı.', 404, 'TARGET_NOT_FOUND')
+        conn.commit()
+        return jsonify(data={'hedef_id': target_id}, message='Oyuncu hedeflerden çıkarıldı; oyuncu kaydı korundu.')
+    except pyodbc.Error:
+        if conn is not None:
+            conn.rollback()
+        current_app.logger.exception('Transfer hedefi API silmesi geri alındı')
+        return error('Hedef çıkarılamadı; işlem geri alındı.', 503, 'DATABASE_UNAVAILABLE')
     finally:
         if conn is not None:
             conn.close()

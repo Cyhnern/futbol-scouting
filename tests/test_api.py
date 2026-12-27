@@ -98,3 +98,71 @@ class ApiTests(unittest.TestCase):
         response = self.client.get('/api/csrf')
         self.assertEqual(response.json['csrf_token'], 'api-test-token')
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
+
+    def target_request(self, method, body=None, path='/api/transfer-hedefleri/9'):
+        return self.client.open(path, method=method, json=body,
+                                headers={'X-CSRF-Token': 'api-test-token'})
+
+    def test_target_create_commits_and_returns_201(self):
+        self.cursor.fetchone.return_value = (9,)
+        response = self.target_request('POST', {'oyuncu_id':313, 'onerilen_bedel':'0', 'etiket':'Öncelikli'}, '/api/transfer-hedefleri')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(self.cursor.execute.call_args_list[0].args[1], (Decimal('0'), 'İzleniyor', 'Öncelikli', 313))
+        self.connection.commit.assert_called_once()
+
+    def test_target_patch_is_partial_parameterized_and_can_clear_values(self):
+        response = self.target_request('PATCH', {'etiket':None, 'onerilen_bedel':'0'})
+        self.assertEqual(response.status_code, 200)
+        sql, params = self.cursor.execute.call_args_list[0].args
+        self.assertIn('Onerilen_Bedel=?', sql)
+        self.assertIn('Etiket=?', sql)
+        self.assertNotIn('Durum=?', sql)
+        self.assertEqual(params, (Decimal('0'), None, 9))
+        self.connection.commit.assert_called_once()
+
+    def test_target_invalid_payload_never_writes(self):
+        for body in ({}, {'durum':'Bilinmeyen'}, {'oyuncu_id':1}, {'etiket':'x'*101},
+                     {'onerilen_bedel':'-1'}, {'onerilen_bedel':'1.001'}, {'onerilen_bedel':True},
+                     {'onerilen_bedel':'NaN'}, {'durum':None}, {'etiket':[]}, []):
+            self.assertEqual(self.target_request('PATCH', body).status_code, 400, body)
+        self.connect.assert_not_called()
+
+    def test_target_writes_require_csrf(self):
+        for method, path in [('POST','/api/transfer-hedefleri'), ('PATCH','/api/transfer-hedefleri/9'), ('DELETE','/api/transfer-hedefleri/9')]:
+            self.assertEqual(self.client.open(path, method=method, json={}).status_code, 400)
+        self.connect.assert_not_called()
+
+    def test_target_missing_patch_and_delete_roll_back(self):
+        self.cursor.fetchone.return_value = None
+        for method in ('PATCH', 'DELETE'):
+            self.assertEqual(self.target_request(method, {'durum':'İzleniyor'}).status_code, 404)
+        self.assertEqual(self.connection.rollback.call_count, 2)
+        self.connection.commit.assert_not_called()
+
+    def test_target_delete_only_deletes_target(self):
+        self.assertEqual(self.target_request('DELETE').status_code, 200)
+        sql, params = self.cursor.execute.call_args.args
+        self.assertIn('DELETE FROM Transfer_Hedefleri', sql)
+        self.assertNotIn('DELETE FROM Oyuncular', sql)
+        self.assertEqual(params, (9,))
+        self.connection.commit.assert_called_once()
+
+    def test_target_create_duplicate_and_missing_player(self):
+        for existing, status in [((1,),409), (None,404)]:
+            self.cursor.fetchone.side_effect = [None, existing]
+            self.assertEqual(self.target_request('POST', {'oyuncu_id':313}, '/api/transfer-hedefleri').status_code, status)
+        self.connection.commit.assert_not_called()
+
+    def test_target_sql_errors_roll_back_and_hide_details(self):
+        self.cursor.execute.side_effect = pyodbc.Error('HYT00', 'private SQL connection')
+        for method in ('PATCH','DELETE'):
+            with self.assertLogs(app.logger, 'ERROR'):
+                response = self.target_request(method, {'durum':'Anlaşıldı'})
+            self.assertEqual(response.status_code, 503)
+            self.assertNotIn('private SQL', response.get_data(as_text=True))
+        self.assertEqual(self.connection.rollback.call_count, 2)
+
+    def test_target_out_of_range_id_never_opens_connection(self):
+        for target in ('0', '2147483648'):
+            self.assertEqual(self.target_request('DELETE', path='/api/transfer-hedefleri/'+target).status_code, 404)
+        self.connect.assert_not_called()

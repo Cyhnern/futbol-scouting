@@ -1,18 +1,58 @@
 # Futbol Kulübü Scouting ve Transfer Yönetim Sistemi - Rapor Taslağı
 
-Grup: [GRUP NO]; üyeler: [ÖĞRENCİ NO / AD SOYAD] × 3; ders sorumlusu: [AD SOYAD].
+Grup: [GRUP NO]; Azra Bozkale - 260260132; Derviş İlbey - 190260068; Ceyhun Eren - 220260046; ders sorumlusu: Dr. Öğr. Üyesi Ertan Bütün; teslim: [GG/AA/YYYY].
 
 
-## 1. PROJE TANITIMI
+## 1. GİRİŞ VE PROJE TANIMI
+
+
+### 1.1 Projenin Amacı ve Kapsamı
 
 Bu proje, futbol kulüplerinin oyuncu gözlemlerini, scout raporlarını ve transfer hedeflerini ilişkisel bir veritabanında yönetmek amacıyla geliştirilmiştir. Oyuncular mevki, yaş ve piyasa değerine göre aranır; scout değerlendirmeleri puan ve yorumlarıyla saklanır. Yönetici transfer hedefi ekleyebilir ve çıkarabilir.
 
 Veritabanı Microsoft SQL Server, sorgu dili T-SQL, uygulama sunucusu Python/Flask, arayüz HTML/CSS/JavaScript kullanır. Docker kurulumu uygulama ile ayrı bir SQL Server Express test ortamı sağlar. İş verileri JSON dosyalarında veya tarayıcı depolamasında tutulmaz.
 
-Bu belge, paylaşılan kapak ve değerlendirme maddelerine göre hazırlanmış teknik taslaktır. Tam rapor şablonuyla son biçim kontrolü ve kapak bilgileri teslim öncesinde tamamlanmalıdır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.2’deki gerçek SSMS diyagram görüntüsü ise yerel SQL Server veritabanından alınmıştır.
+Bu belge, 2026_VeriTabani_Donem_Projesi_Rapor_Formati_Guncel.docx şablonunun 1-13 bölümleri esas alınarak hazırlanmıştır. Grup numarası, teslim tarihi ve önerilen ekip incelemelerinin durumu teslim öncesinde doğrulanmalıdır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.3’teki kullanıcı tarafından sağlanan SSMS diyagramı ise yerel SQL Server veritabanına aittir.
+
+
+### 1.2 Hedef Kullanıcılar
+
+Scoutlar oyuncu gözlemleri ve raporlarıyla; transfer sorumluları aday listesi, bedel ve durum takibiyle; teknik ekip oyuncu profili ve performans karşılaştırmasıyla ilgilenir. Bu roller kullanım senaryosudur; mevcut yerel ders demosunda ayrı kullanıcı hesabı ve rol tabanlı erişim sistemi uygulanmamıştır. Proje canlı transfer sözleşmesi, ödeme veya gerçek zamanlı veri sağlayıcısı içermez.
 
 
 ## 2. PROJE GEREKSİNİMLERİ
+
+
+### 2.1 Fonksiyonel Gereksinimler
+
+| ID | Gereksinim Adı | Açıklama |
+| --- | --- | --- |
+| FR-01 | Oyuncu arama | Mevki, yaş ve bedel filtreleriyle oyuncu listeleme. |
+| FR-02 | Oyuncu detayı | Profil, scout raporları ve maç istatistiklerini gösterme. |
+| FR-03 | Scout listesi | Scout, takım, uzmanlık ve rapor bilgilerini gösterme. |
+| FR-04 | Rapor ekleme | Geçerli oyuncu/scout için 1-10 puanlı rapor ekleme. |
+| FR-05 | Transfer hedefi CRUD | Hedef listeleme, ekleme, bedel/durum/etiket güncelleme ve hedeften çıkarma. |
+| FR-06 | Kritik aday sorgusu | 23 yaşından küçük, 2 milyon altı, altı ay içinde sözleşmesi bitecek ve ortalaması 8.5 üstü sol bekleri arama. |
+| FR-07 | Sözleşme uyarısı | Yeni/değişen sözleşmede uygun oyuncuyu tekil hedefe ekleme; güncel etiketi gösterme. |
+| FR-08 | Genel not tutarlılığı | Rapor INSERT/UPDATE/DELETE sonrası ortalamayı güncelleme; rapor yoksa NULL. |
+| FR-09 | Atomik işlem | Rapor ve genel notu birlikte commit etme; hatada rollback. |
+
+
+### 2.2 Fonksiyonel Olmayan Gereksinimler
+
+| ID | Gereksinim Adı | Açıklama |
+| --- | --- | --- |
+| NFR-01 | Girdi güvenliği | Parametreli SQL, CSRF ve sunucu doğrulaması. Yerel demo internete açılmaz. |
+| NFR-02 | Veri bütünlüğü | PK, FK, UNIQUE, CHECK, NOT NULL ve transaction kullanımı. |
+| NFR-03 | Taşınabilirlik | Windows SQL Server/ODBC veya Docker; Apple Silicon için harici x86-64 SQL Server. |
+| NFR-04 | Tekrarlanabilir kurulum | Sıralı SQL dosyaları, README ve veriyi koruyan güncelleme komutu. |
+| NFR-05 | Sorgu erişimi | Filtre ve ilişki alanlarında indeksler; küçük ders veri kümesi, yük testi yapılmadı. |
+| NFR-06 | Hata yönetimi | SQL hatasında rollback; istemciye bağlantı ayrıntısı vermeyen hata mesajı. |
+
+
+### 2.3 İş Kuralları ve Kısıtlamalar
+
+Özgün şablonda iş kuralları için ikinci kez 2.2 kullanılmıştır; bu raporda karışıklığı önlemek için 2.3 olarak numaralandırılmıştır. Günlük otomatik yedekleme, kullanıcı girişi ve üretim yük testi mevcut özellik olarak ileri sürülmez.
 
 - Ülke, şehir, takım, mevki, oyuncu, scout, maç, maç istatistiği, scout raporu ve transfer hedefleri ayrı tablolarda tutulmalıdır.
 - Her oyuncu bir ülke, takım ve mevkiyle ilişkilendirilmelidir. Bir oyuncu için birden fazla scout raporu girilebilmelidir.
@@ -32,9 +72,32 @@ Bu belge, paylaşılan kapak ve değerlendirme maddelerine göre hazırlanmış 
 ![er_diyagrami](er_diyagrami.png)
 
 
-## 4. İLİŞKİSEL VERİ MODELİNE DÖNÜŞÜM
+## 4. İLİŞKİSEL ŞEMALAR
+
+
+### 4.1 E-R'dan İlişkisel Şemalara Dönüşüm
 
 Her varlık tabloya, her varlık kimliği birincil anahtara dönüştürülmüştür. Bire çok ilişkiler çok tarafındaki yabancı anahtarla temsil edilir. Ara tablolarda ilişkiye ait puan, tarih ve performans nitelikleri bulunur.
+
+Ulke(ulke_id, Ulke_Adi)
+
+Sehir(sehir_id, Sehir_Adi, ulke_id)
+
+Takimlar(takim_id, Takim_Adi, Lig, Butce, sehir_id)
+
+Mevkiler(mevki_id, Mevki_Adi)
+
+Oyuncular(oyuncu_id, Ad, Soyad, Dogum_Tarihi, Boy, Kilo, Uyruk_ulke_id, Takim_id, Mevki_id, Piyasa_Degeri, Sozlesme_Bitis, Genel_Not)
+
+Scoutlar(scout_id, Ad, Soyad, Uzmanlik_Alani, Takim_id)
+
+Maclar(mac_id, Ev_Sahibi_takim_id, Deplasman_takim_id, Mac_Tarihi, Skor)
+
+Mac_Istatistikleri(istatistik_id, mac_id, oyuncu_id, Calisma_Suresi, Kosu_Mesafesi, Pas_Yuzdesi, Ikili_Mucadele, Kilit_Pas, Gol, Asist)
+
+Scout_Raporlari(rapor_id, scout_id, oyuncu_id, Puan, Teknik_Yorum, Mental_Yorum, Rapor_Tarihi)
+
+Transfer_Hedefleri(hedef_id, oyuncu_id, Onerilen_Bedel, Durum, Etiket, Eklenme_Tarihi)
 
 - Ulke: PK ulke_id; alternatif anahtar Ulke_Adi.
 - Sehir: PK sehir_id; FK ulke_id → Ulke. Şehir adı farklı ülkelerde tekrar edebilir.
@@ -234,14 +297,14 @@ GO
 ```
 
 
-### 6.2 Veritabanı Diyagramı Ekran Görüntüsü
+### 6.3 Veri Tabanı Diyagramı
 
 Aşağıdaki görüntü, kullanıcı tarafından paylaşılan SSMS veritabanı diyagramıdır. Yerel futbol_scouting_db veritabanının 10 uygulama tablosu ve yabancı anahtar bağlantıları genel görünümde gösterilir. Ayrıntılı alanlar Bölüm 3, Bölüm 5.2 ve tablo oluşturma SQL kodlarında verilmiştir.
 
 ![ssms_database_diagram](evidence/ssms_database_diagram.png)
 
 
-### 6.3 Mevcut Veritabanını Yükseltme
+### 6.4 Mevcut Veritabanını Yükseltme
 
 ```sql
 -- ============================================================================
@@ -301,7 +364,10 @@ GO
 ```
 
 
-## 7. ÖRNEK VERİLERİN EKLENMESİ
+## 7. ÖRNEK VERİLER
+
+
+### 7.1 Veri Ekleme Komutları (INSERT)
 
 Başlangıç dosyası ilişkili ülke, şehir, takım, mevki, oyuncu, scout, maç, istatistik ve rapor örnekleri içerir. İlk kurulumda 13 oyuncu vardır. İsteğe bağlı 200 oyunculuk üretici ayrı ve veri değiştiren bir demo aracıdır; mevcut çalışma verilerinde çalıştırılmaz. Bu belgedeki kanıtlar ilk kurulum verisini kullanan izole test ortamındandır.
 
@@ -443,7 +509,20 @@ GO
 ```
 
 
-## 8. SQL SORGULARI, GÖRÜNÜMLER VE İNDEKSLER
+## 8. SQL KOMUTLARI VE SCRIPT DOSYALARI
+
+
+### 8.1 Gereksinim Bazlı SQL Komutları ve Script Dosyaları
+
+| Gereksinim | SQL / Script Dosyası | İşlem ve Açıklama |
+| --- | --- | --- |
+| FR-01 | QUERIES/player_api_example.sql | JOIN ve yaş/bedel/mevki koşulları; API SELECT sorgusu. |
+| FR-02, FR-03 | QUERIES/requirements_read.sql | Oyuncu profili, rapor geçmişi ve scout rapor sayıları. |
+| FR-04, FR-09 | DATABASE/05_stored_procedures.sql; QUERIES/transaction_demo.sql | EXEC ile rapor ekleme; OUTPUT, COMMIT ve ROLLBACK. |
+| FR-05 | QUERIES/transfer_crud_demo.sql; api.py | SELECT, INSERT, UPDATE, DELETE; API parametreleriyle aynı hedef işlemleri. |
+| FR-06 | QUERIES/critical_query_sol_bek.sql | JOIN, GROUP BY ve HAVING ile aday seçme. |
+| FR-07 | DATABASE/06_triggers.sql; DATABASE/04_create_views.sql | Sözleşme tetikleyicisi ve tarihe bağlı görünüm etiketi. |
+| FR-08 | DATABASE/06_triggers.sql; QUERIES/requirements_read.sql | Rapor ortalamasını güncelleme ve tutarlılık sorgusu. |
 
 Görünümler oyuncu detayı ve transfer listesi gibi tekrarlanan JOIN işlemlerini düzenler. Kritik sorgu sol bek adaylarını yaş, bedel ve rapor ölçütleriyle arar. API filtre örneğinde yaş, doğum günü dikkate alınarak hesaplanır. API uygulamasında kullanıcı değerleri ? parametreleriyle bağlanır; metin birleştirmesiyle SQL oluşturulmaz.
 
@@ -647,8 +726,76 @@ ORDER BY o.oyuncu_id;
 GO
 ```
 
+```sql
+-- FR-02: Oyuncu detay bilgisi ve rapor gecmisi (salt okunur).
+USE futbol_scouting_db;
+GO
+DECLARE @OyuncuId INT = (SELECT MIN(oyuncu_id) FROM dbo.Oyuncular);
+SELECT * FROM dbo.v_oyuncu_detay WHERE oyuncu_id=@OyuncuId;
+SELECT r.rapor_id,r.Puan,r.Teknik_Yorum,r.Mental_Yorum,r.Rapor_Tarihi,
+       s.Ad AS Scout_Ad,s.Soyad AS Scout_Soyad
+FROM dbo.Scout_Raporlari r
+JOIN dbo.Scoutlar s ON s.scout_id=r.scout_id
+WHERE r.oyuncu_id=@OyuncuId
+ORDER BY r.Rapor_Tarihi DESC;
+GO
+-- FR-03: Scout ve rapor sayilari.
+SELECT s.scout_id,s.Ad,s.Soyad,s.Uzmanlik_Alani,t.Takim_Adi,
+       COUNT(r.rapor_id) AS Rapor_Sayisi
+FROM dbo.Scoutlar s
+JOIN dbo.Takimlar t ON t.takim_id=s.Takim_id
+LEFT JOIN dbo.Scout_Raporlari r ON r.scout_id=s.scout_id
+GROUP BY s.scout_id,s.Ad,s.Soyad,s.Uzmanlik_Alani,t.Takim_Adi;
+GO
+-- FR-07: Alti ay icinde bitecek sozlesmeler.
+SELECT * FROM dbo.v_yakin_sozlesme_bitecekler ORDER BY Kalan_Gun;
+GO
+-- FR-08: Saklanan genel not / hesaplanan ortalama tutarlilik kontrolu.
+SELECT o.oyuncu_id,o.Genel_Not,v.Ortalama_Puan,v.Rapor_Sayisi
+FROM dbo.Oyuncular o
+LEFT JOIN dbo.v_scout_rapor_ortalama v ON v.oyuncu_id=o.oyuncu_id;
+GO
+```
+
+```sql
+-- FR-05: Yalniz ayri DEMO veritabaninda. Tum degisiklikler ROLLBACK edilir.
+-- API ayni is kurallarini parametreli SQL ile uygular; demo kalici hedef birakmaz.
+USE futbol_scouting_db;
+GO
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+IF @@TRANCOUNT <> 0 THROW 51020, N'Acik transaction olmamali.', 1;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    DECLARE @OyuncuId INT = (SELECT MIN(oyuncu_id) FROM dbo.Oyuncular);
+    IF @OyuncuId IS NULL THROW 51021, N'Ornek oyuncu gerekir.', 1;
+    -- Mevcut hedef yalniz bu demo transaction'i icinde kaldirilir.
+    DELETE FROM dbo.Transfer_Hedefleri WHERE oyuncu_id=@OyuncuId;
+    INSERT INTO dbo.Transfer_Hedefleri (oyuncu_id,Onerilen_Bedel,Durum,Etiket)
+    VALUES (@OyuncuId,0,N'İzleniyor',N'Demo');
+    DECLARE @HedefId INT = CONVERT(INT,SCOPE_IDENTITY());
+    SELECT N'Ekleme' AS Islem,* FROM dbo.Transfer_Hedefleri WHERE hedef_id=@HedefId;
+    UPDATE dbo.Transfer_Hedefleri
+    SET Onerilen_Bedel=1250000.50,Durum=N'Teklif Yapıldı',Etiket=N'Güncel hedef'
+    WHERE hedef_id=@HedefId;
+    SELECT N'Guncelleme' AS Islem,* FROM dbo.Transfer_Hedefleri WHERE hedef_id=@HedefId;
+    DELETE FROM dbo.Transfer_Hedefleri WHERE hedef_id=@HedefId;
+    SELECT N'Hedef silindi, oyuncu korundu' AS Islem,oyuncu_id
+    FROM dbo.Oyuncular WHERE oyuncu_id=@OyuncuId;
+    ROLLBACK TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+```
+
 
 ## 9. SAKLI YORDAM VE TETİKLEYİCİ
+
+
+### 9.1 sp_yeni_scout_raporu_ekle (Stored Procedure)
 
 
 ### 9.1.1 Saklı Yordamın Amacı ve Parametreleri
@@ -729,7 +876,10 @@ GO
 ![procedure_test](evidence/procedure_test.png)
 
 
-### 9.2.1 Tetikleyicilerin Amacı
+### 9.2 Tetikleyiciler (Trigger)
+
+
+### 9.2.1 Amaç ve Tetikleme Koşulu
 
 trg_scout_raporu_genel_not INSERT, UPDATE ve DELETE sonrası ilgili oyuncuların puan ortalamasını hesaplar. inserted/deleted kümeleri kullanıldığı için çok satırlı işlemleri kapsar. Hiç rapor kalmazsa genel not NULL olur. Sözleşme tetikleyicisi, ilgili sözleşme alanı gerçekten değiştiğinde veya yeni oyuncu girildiğinde uygun oyuncuyu transfer listesine tekil ekler; genel not değişimini sözleşme değişimi saymaz.
 
@@ -799,6 +949,12 @@ GO
 ### 9.2.3 Test Senaryoları ve Sonuçları
 
 ![trigger_test](evidence/trigger_test.png)
+
+Sözleşme tetikleyicisi için daha önce gerçek SQL Server üzerinde tests/check_database_labels.py çalıştırılmıştır: altı takvim ayı sınırı, tekrar hedef oluşmaması, sözleşme yenileme, geçmiş tarih, bilinmeyen tarih ve manuel etiketin korunması kontrolleri geçmiştir. Bu kontrolün çıktısı PASS: six calendar months, duplicate prevention, renewal, expiry, unknown date, manual label şeklindedir. Yazmalar test sonunda rollback ile geri alınmıştır.
+
+tests/check_contract_trigger.py ayrı SQL Server 2025 Express Docker ortamında çalıştırılmıştır. Çok satırlı INSERT, altı ay sınırı, tekillik, manuel çıkarma sonrası ilgisiz güncelleme, gerçek sözleşme değişimi ve NULL tarih kontrolleri geçmiştir; tüm test yazmaları rollback ile geri alınmıştır.
+
+![contract_trigger_test](evidence/contract_trigger_test.png)
 
 
 ## 10. TRANSACTION YÖNETİMİ
@@ -908,19 +1064,24 @@ GO
 ## 11. WEB API VE FRONTEND UYGULAMASI
 
 
-### 11.1 Web API Mimarisi ve Endpoint’ler
+### 11.1 Uygulamanın Genel Yapısı
 
 İstek akışı tarayıcı → Flask JSON API → pyodbc → parametreli T-SQL → SQL Server şeklindedir. api.py JSON endpoint’lerini, scouting_queries.py ortak SELECT sorgusunu, report_sql.py ortak EXEC çağrısını içerir. İş verilerinin tek kalıcı kaynağı SQL Server’dır. GET endpoint’leri veri okur; POST /api/raporlar saklı yordamla yazar ve başarılıysa bağlantıyı commit eder; hatada rollback uygular.
 
 - GET /api/csrf: oturum CSRF anahtarı; Cache-Control: no-store.
 - GET /api/oyuncular: mevki, max_yas ve max_deger filtreleriyle liste.
 - GET /api/oyuncular/<id>: tek oyuncu; bulunamazsa 404.
-- GET /api/transfer-hedefleri: mevcut hedef listesi. Ekleme/çıkarma HTML formlarındadır.
+- GET /api/transfer-hedefleri: mevcut hedef listesi (FR-05).
+- POST /api/transfer-hedefleri: oyuncu, bedel, durum ve etiketle hedef ekleme; 201 (FR-05).
+- PATCH /api/transfer-hedefleri/<id>: bedel, durum veya etiketi kısmen güncelleme; 200 (FR-05).
+- DELETE /api/transfer-hedefleri/<id>: yalnız hedef kaydını silme, oyuncuyu koruma; 200 (FR-05).
 - POST /api/raporlar: scout_id, oyuncu_id, puan, teknik_yorum, mental_yorum içeren JSON; başarılıysa 201.
 Tarihler ISO 8601, DECIMAL değerler hassasiyeti koruyan JSON metni ve bilinmeyen alanlar null olarak döner. Geçersiz veri/CSRF 400, yanlış içerik türü 415, büyük istek 413, bulunamayan kayıt 404 ve veritabanı hatası 503 ile bildirilir. JSON hata cevaplarında sunucu bağlantı bilgileri gösterilmez. CSRF kullanıcı yetkilendirmesi değildir; internet hizmetine dönüştürülürse kullanıcı girişi ve yetkiler ayrıca tasarlanmalıdır.
 
 
-### 11.2 Frontend ile API Etkileşimi
+### 11.2 Web API ve Veri Tabanı Entegrasyonu
+
+GET oyuncu uç noktaları FR-01/FR-02 için SELECT/JOIN kullanır; POST rapor FR-04/FR-09 için Bölüm 9.1 yordamını çağırır. Transfer POST/PATCH/DELETE FR-05 için INSERT/UPDATE/DELETE uygular. Değerler pyodbc parametreleriyle bağlanır; PATCH sütunları yalnız sabit izin listesinden seçilir. Bölüm 8.1 ilgili SQL dosyalarını listeler. Yazma başarıyla tamamlanırsa commit, SQL hatasında rollback uygulanır. Var olmayan hedef 404, aynı oyuncuyu tekrar ekleme 409 döndürür.
 
 static/js/api.js oyuncu filtrelerini fetch GET isteğine, rapor formunu fetch POST isteğine dönüştürür. POST aynı oturum çerezini ve X-CSRF-Token başlığını kullanır. Sonuçlar sayfa yenilenmeden gösterilir; kayıt sırasında düğme devre dışı kalır. Hata halinde girilen rapor korunur. JavaScript devre dışıysa mevcut Flask HTML yolları çalışmaya devam eder. İsimler DOM textContent üzerinden gösterilir.
 
@@ -942,22 +1103,81 @@ await fetch('/api/raporlar', {
 });
 ```
 
-Tarayıcı testinde en fazla 23 yaş filtresi 4 oyuncu döndürmüş ve tüm sonuç yaşları koşulu karşılamıştır. Rapor formu API üzerinden 201 cevabı almış, güncel genel notu göstermiş ve yalnız başarıdan sonra temizlenmiştir. Otuz birim testi ve SQL Server üzerinde API, saklı yordam, tetikleyici ve transaction entegrasyon kontrolleri uygulanmıştır. Kanıtların JSON kayıtları docs/evidence klasöründedir; test ortamı uygulamadan ayrıdır.
+Önceki tarayıcı testinde en fazla 23 yaş filtresi 4 oyuncu döndürmüş ve tüm sonuç yaşları koşulu karşılamıştır. Rapor formu API üzerinden 201 cevabı almış, güncel genel notu göstermiş ve yalnız başarıdan sonra temizlenmiştir. Güncel sürümde 39 birim testi geçmiştir. Kanıtların JSON kayıtları docs/evidence klasöründedir; test ortamı uygulamadan ayrıdır.
 
 
-### 11.3 Frontend Arayüzü
+### 11.3 Frontend Arayüzü ve Veri Tabanı İşlemlerinin Test Edilmesi
+
+Transfer sayfasında Hedeflere Ekle formu POST, her hedefin Düzenle formu PATCH, Hedeflerden Çıkar düğmesi DELETE API isteği gönderir. Başarı sonrası güncel liste yeniden açılır; hatada girilen değerler korunur. JavaScript kapalıyken HTML POST yolları aynı işlemleri destekler. Silme yalnız Transfer_Hedefleri satırını kaldırır. Gerçek SQL Server CRUD kontrolü tests/check_target_api.py ile geçmiştir: POST 201, PATCH 200, DELETE 200; oyuncu sayısı 13 olarak korunmuştur. Aşağıdaki örnek çıktılar gerçek API/SQL testinden alınmıştır.
+
+![target_api_test](evidence/target_api_test.png)
 
 ![frontend_filters](evidence/frontend_filters.jpg)
 
 ![frontend_report](evidence/frontend_report.jpg)
 
+Chrome tarayıcısında Ali Demir, Chrome API testi etiketiyle hedeflere eklenmiş; bedeli 1.250.000,50 € ve durumu Teklif Yapıldı olarak düzenlenmiş; ardından hedeften çıkarılmıştır. Ekleme/güncelleme/çıkarma başarı mesajları görülmüştür. Sunucu erişim günlüğünde POST /api/transfer-hedefleri 201, PATCH /api/transfer-hedefleri/10 200 ve DELETE /api/transfer-hedefleri/10 200 istekleri doğrulanmıştır. Bunlar yalnız geçici demo veritabanındaki işlemlerdir.
 
-## 12. KURULUM, DOĞRULAMA VE KAYNAKLAR
+![frontend_target_add](evidence/frontend_target_add.png)
+
+![frontend_target_update](evidence/frontend_target_update.png)
+
+![frontend_target_updated_row](evidence/frontend_target_updated_row.png)
+
+![frontend_target_delete](evidence/frontend_target_delete.png)
+
+
+## 12. TAKIM ÇALIŞMASI VE GÖREV DAĞILIMI
+
+
+### 12.1 Takım Üyeleri ve Rolleri
+
+Geliştirme ve entegrasyon Ceyhun Eren tarafından yürütülmüştür. Aşağıdaki inceleme ve sunum görevleri ekip için önerilen iş paylaşımıdır; henüz yapılmamış incelemeler tamamlanmış katkı olarak gösterilmez.
+
+| Takım Üyesi | Öğrenci No | Rol ve Durum |
+| --- | --- | --- |
+| Azra Bozkale | 260260132 | Önerilen: E-R modeli, ilişkisel şemalar ve normalizasyon incelemesi; sunum hazırlığı. |
+| Derviş İlbey | 190260068 | Önerilen: SQL testleri, API akışları ve COMMIT/ROLLBACK sunumunun incelemesi. |
+| Ceyhun Eren | 220260046 | Gerçekleştirilen: geliştirme, SQL/Flask/frontend entegrasyonu ve dokümantasyon koordinasyonu. |
+
+
+### 12.2 Gerçekleştirilen İşler ve Sorumluluk Matrisi
+
+| No | Yapılan İş | Talimat Veren | Gerçekleştiren | Kontrol Eden / Durum |
+| --- | --- | --- | --- | --- |
+| 1 | Gereksinimlerin belirlenmesi | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 2 | E-R diyagramı | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 3 | İlişkisel şemalar | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 4 | Normalizasyon | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 5 | SQL Server şeması | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 6 | PK/FK tanımları | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 7 | Nitelik kısıtlamaları | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 8 | Örnek veriler | Ceyhun Eren | Ceyhun Eren | Azra Bozkale (önerilen inceleme; bekliyor) |
+| 9 | SQL sorgu dosyaları | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 10 | Saklı yordam | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 11 | Tetikleyiciler | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 12 | Transaction kodu | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 13 | COMMIT/ROLLBACK testleri | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 14 | Web API entegrasyonu | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 15 | Frontend geliştirme | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 16 | Uygulama testleri | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 17 | Rapor ve dokümantasyon | Ceyhun Eren | Ceyhun Eren | Derviş İlbey (önerilen inceleme; bekliyor) |
+| 18 | Son kontrol ve teslim | Ceyhun Eren | Ceyhun Eren | Üç üye / teslim bekliyor |
+
+
+## 13. SONUÇ VE DEĞERLENDİRME
+
+Proje ilişkisel modelleme, anahtar/kısıt tasarımı ve T-SQL iş mantığını çalışan bir web uygulamasına bağlamaktadır. Kalıcı kimlik ile ekrandaki sıra numarasının ayrılması, doğum gününe göre yaş hesabı ve rapor ortalamasının tetikleyiciyle korunması veri tutarlılığı açısından temel kazanımlardır. Transaction sahipliği ve savepoint kullanımı, Python ve SSMS çağrılarında işlemin yanlışlıkla erken commit edilmesini önler. Docker ortamıyla çalışma verisinden bağımsız doğrulama yapılabilmiştir.
+
+Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Önerilen ekip incelemeleri, grup numarası ve teslim tarihi teslim öncesinde doğrulanmalıdır.
+
+
+## EK A. KURULUM, DOĞRULAMA VE KAYNAKLAR
 
 Üç ekip üyesinin kurulum ve GitHub çalışma adımları README.md içindedir. Windows’ta SQL Server Express/SSMS ve ODBC ile yerel kurulum; Docker’da uygulama ve SQL Server birlikte kullanılabilir. Apple Silicon için ARM uygulama konteyneri ve harici x86-64 SQL Server yolu belgelenmiştir. Docker volume verisi ve GitHub kodu farklıdır; git pull veritabanı kayıtlarını eşitlemez.
 
 Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları bu taslakta gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.
 
-Proje kaynakları: DATABASE/00-07 SQL dosyaları, QUERIES/*.sql, app.py, api.py, static/js/api.js ve tests/. Teknik kullanım belgeleri docs/API.md ve docs/TRANSACTION.md. Bu PDF docs/build_report.py ile üretilir; SQL dosyaları görsel yerine metin olarak doğrudan kaynaklardan alınır.
+Proje kaynakları: DATABASE/00-07 SQL dosyaları, QUERIES/*.sql, app.py, api.py, static/js/api.js ve tests/. Teknik kullanım belgeleri docs/API.md ve docs/TRANSACTION.md. Bu PDF docs/build_report.py ile üretilir; SQL dosyaları görsel yerine metin olarak doğrudan kaynaklardan alınır. Kullanılan rapor şablonu: https://docs.google.com/document/d/1Xd5wLy7C5nlyUkEL2zyCXnO3zLSpLD1P/edit .
 
 Başvuru kaynakları: Microsoft Learn, BEGIN TRANSACTION (Transact-SQL), https://learn.microsoft.com/en-us/sql/t-sql/language-elements/begin-transaction-transact-sql ; Microsoft Learn, TRY...CATCH (Transact-SQL), https://learn.microsoft.com/en-us/sql/t-sql/language-elements/try-catch-transact-sql ; Flask, JavaScript, fetch and JSON, https://flask.palletsprojects.com/en/stable/patterns/javascript/ .

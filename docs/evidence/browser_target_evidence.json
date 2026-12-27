@@ -1,0 +1,13 @@
+{
+  "browser": "Google Chrome",
+  "environment": "Isolated SQL Server Docker demo database",
+  "player": "Ali Demir",
+  "player_id": 3,
+  "create": "Oyuncu API üzerinden transfer hedeflerine eklendi.",
+  "update": {
+    "amount": "1250000.50",
+    "status": "Teklif Yapıldı",
+    "label": "Chrome API testi"
+  },
+  "delete": "Hedef API üzerinden çıkarıldı. Oyuncu kaydı korundu."
+}

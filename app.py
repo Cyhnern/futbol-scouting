@@ -10,6 +10,7 @@ from report_sql import ADD_REPORT_SQL
 from scouting_queries import AGE_SQL, select_players
 from validation import parse_id, parse_score
 from api import register_api
+from transfer_rules import target_changes
 
 
 def calculate_age(birth_date, today=None):
@@ -297,6 +298,35 @@ def transfer_hedefi_cikar(hedef_id):
         conn.rollback()
         app.logger.exception('Transfer hedefi çıkarılamadı')
         flash('Transfer hedefi çıkarılamadı. Lütfen tekrar deneyin.', 'error')
+    finally:
+        conn.close()
+    return redirect(url_for('transfer_hedefleri'))
+
+
+@app.post('/transfer-hedefleri/<int:hedef_id>/guncelle')
+def transfer_hedefi_guncelle(hedef_id):
+    validate_csrf()
+    if not 0 < hedef_id <= 2147483647:
+        abort(404)
+    try:
+        changes = target_changes({key: request.form.get(key, '')
+                                  for key in ('onerilen_bedel', 'durum', 'etiket')})
+    except (ValueError, InvalidOperation):
+        flash('Geçerli bedel, durum ve en fazla 100 karakterlik etiket girin.', 'error')
+        return redirect(url_for('transfer_hedefleri'))
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute('UPDATE Transfer_Hedefleri SET Onerilen_Bedel=?, Durum=?, Etiket=? WHERE hedef_id=?',
+                       (changes['Onerilen_Bedel'], changes['Durum'], changes['Etiket'], hedef_id))
+        changed = cursor.rowcount
+        conn.commit()
+        flash('Transfer hedefi güncellendi.' if changed else 'Transfer hedefi bulunamadı.',
+              'success' if changed else 'error')
+    except pyodbc.Error:
+        conn.rollback()
+        app.logger.exception('Transfer hedefi güncellenemedi')
+        flash('Transfer hedefi güncellenemedi.', 'error')
     finally:
         conn.close()
     return redirect(url_for('transfer_hedefleri'))

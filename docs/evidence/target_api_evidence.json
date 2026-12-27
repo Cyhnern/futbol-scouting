@@ -1,0 +1,33 @@
+[
+  {
+    "Test": "POST ekleme",
+    "HTTP": 201,
+    "Bedel": "0.00",
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "PATCH güncelleme",
+    "HTTP": 200,
+    "Durum": "Teklif Yapıldı",
+    "Bedel": "1250000.50",
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "DELETE hedef silme",
+    "HTTP": 200,
+    "Oyuncu_Sayisi": 13,
+    "Oyuncu_Korundu": true,
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "Silinmiş hedef / CSRF / geçersiz veri",
+    "HTTP": "404 / 400 / 400",
+    "Sonuc": "GECTI"
+  },
+  {
+    "Test": "JavaScript kapalı HTML güncelleme",
+    "HTTP": 302,
+    "Durum": "Vazgeçildi",
+    "Sonuc": "GECTI"
+  }
+]

@@ -406,9 +406,11 @@ Ek kontroller (hazır test veritabanında):
 python -m tests.check_api
 python -m tests.check_report_procedure
 python -m tests.check_transaction_demo
+python -m tests.check_target_api
+python -m tests.check_contract_trigger
 ```
 
-PDF taslağı [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR_TASLAK.md](docs/RAPOR_TASLAK.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı ekran görüntüsü raporun 6.2 bölümüne eklenmiştir. Kapaktaki grup/öğrenci/ders sorumlusu alanları kullanıcı bilgileri gelince doldurulacaktır. Kapak bilgileri ve tam rapor şablonuyla son biçim kontrolü tamamlanmadan teslim sürümü sayılmamalıdır. SQL kodları PDF'ye metin olarak eklenir.
+PDF taslağı [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR_TASLAK.md](docs/RAPOR_TASLAK.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı raporun 6.3 bölümündedir. Üç öğrencinin bilgileri ve duyurudaki ders sorumlusu eklenmiştir. Grup numarası ve teslim tarihi doğrulanınca doldurulmalıdır. SQL kodları PDF'ye metin olarak eklenir. Diğer üyelerin önerilen inceleme görevleri tamamlanmış katkı olarak gösterilmez.
 
 PDF'yi yeniden üretmek için uygulama sanal ortamından ayrı, isteğe bağlı rapor bağımlılıklarını kurun:
 
@@ -418,3 +420,7 @@ python docs/build_report.py
 ```
 
 Üretici Windows'ta Times New Roman/Courier New, Linux/Mac'te DejaVu Serif/Mono fontlarını arar. `REPORT_FONT_DIR` ile `.ttf` dosyalarının klasörü belirtilebilir. Test kanıtları `docs/evidence` içindedir; yeniden üretmek testleri otomatik çalıştırmaz. Kendi denemenizin sonuç ve görsellerini yenilerseniz rapor metnindeki kanıt ortamını da kontrol edin.
+
+Transfer hedeflerinde **Düzenle** ile bedel, durum ve etiket değiştirilebilir. JavaScript açıkken ekleme `POST /api/transfer-hedefleri`, düzenleme `PATCH /api/transfer-hedefleri/<id>`, çıkarma `DELETE /api/transfer-hedefleri/<id>` üzerinden yapılır. Oyuncu kaydı silinmez. API ve HTML yazmaları CSRF korumalıdır; ayrıntılar [API rehberindedir](docs/API.md).
+
+Rapor, hocanın 1-13 bölümlü şablonuna göre gereksinim tablolarını, SQL eşleştirmesini, testleri ve sonuç değerlendirmesini içerir. Ekip: Azra Bozkale (260260132), Derviş İlbey (190260068), Ceyhun Eren (220260046). Geliştirme Ceyhun tarafından yapılmıştır; diğer üyelere önerilen inceleme/sunum görevleri raporda tamamlanmış iş olarak gösterilmez. Grup numarası, ders sorumlusu ve teslim tarihi doğrulanınca kapak tamamlanmalıdır. Şablondaki diyagram başlığı 6.3 olarak korunmuştur; eski 6.2 referansları bu bölümü ifade eder.

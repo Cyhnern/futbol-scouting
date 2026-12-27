@@ -6,12 +6,15 @@ import pypdfium2 as pdfium
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-path = next((ROOT / 'output/pdf').glob('*TASLAK.pdf'))
+path = ROOT / 'output/pdf/ProjeGrupNo_260260132_190260068_220260046_TASLAK.pdf'
 out = ROOT / 'output/qa'
 out.mkdir(parents=True, exist_ok=True)
 reader = PdfReader(path)
 text = '\n'.join(page.extract_text() for page in reader.pages)
-for value in ['CREATE OR ALTER PROCEDURE', 'COMMIT', 'ROLLBACK', '11.3 Frontend', 'ÖĞRENCİ']:
+for value in ['CREATE OR ALTER PROCEDURE', 'COMMIT', 'ROLLBACK', '11.3 Frontend',
+              'Azra Bozkale', 'Derviş İlbey', 'Ceyhun Eren', '260260132',
+              '190260068', '220260046', '2.1 Fonksiyonel', '2.2 Fonksiyonel Olmayan',
+              '12.2 Gerçekleştirilen', '13. SONUÇ', 'PATCH', 'DELETE']:
     assert value in text, value
 assert '\ufffd' not in text
 (out / 'extracted.txt').write_text(text, encoding='utf-8')

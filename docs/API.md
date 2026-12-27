@@ -7,7 +7,10 @@ Veriler Microsoft SQL Server'da tutulur. Flask, parametreli T-SQL sorgularını 
 | GET | `/api/csrf` | Oturuma ait CSRF anahtarını alır; önbelleğe alınmaz. |
 | GET | `/api/oyuncular` | Oyuncuları listeler; `mevki`, `max_yas`, `max_deger` filtrelerini kabul eder. |
 | GET | `/api/oyuncular/1` | Bir oyuncunun detayını getirir; olmayan kimlikte 404 döner. |
-| GET | `/api/transfer-hedefleri` | Transfer hedeflerini listeler. Ekleme/çıkarma mevcut HTML formlarından yapılır. |
+| GET | `/api/transfer-hedefleri` | Transfer hedeflerini listeler. |
+| POST | `/api/transfer-hedefleri` | Pozitif `oyuncu_id` ile hedef oluşturur; 201. Aynı oyuncu tekrar eklenirse 409. |
+| PATCH | `/api/transfer-hedefleri/1` | `onerilen_bedel`, `durum`, `etiket` alanlarından gönderilenleri günceller; 200. |
+| DELETE | `/api/transfer-hedefleri/1` | Yalnız hedef kaydını siler; oyuncu kaydı korunur; 200. |
 | POST | `/api/raporlar` | Scout raporunu saklı yordamla ekler; aynı transaction içindeki tetikleyici genel notu günceller. |
 
 Oyuncu listesi örneği: `GET /api/oyuncular?max_yas=23&max_deger=2000000`.
@@ -50,3 +53,7 @@ python -m tests.check_api
 ```
 
 İkinci komut hazır SQL Server ve en az bir scout/oyuncu ister; test raporunu rollback ile geri alır. Docker'da başına `docker compose exec web` eklenir.
+
+Transfer yazmalarında aynı CSRF başlığı zorunludur. Örnek POST: `{"oyuncu_id":1,"onerilen_bedel":"0","etiket":"Öncelikli"}`. Varsayılan durum `İzleniyor` olur. PATCH örneği: `{"durum":"Teklif Yapıldı","onerilen_bedel":"1250000.50"}`. Gönderilmeyen alan korunur; bedel veya etiket `null` ile temizlenebilir. Durum yalnız `İzleniyor`, `Teklif Yapıldı`, `Anlaşıldı`, `Vazgeçildi` olabilir. Bedel negatif olamaz ve en fazla iki ondalıklıdır; etiket en fazla 100 karakterdir. Oyuncu kimliği PATCH ile değiştirilemez. Boş veya tanımsız alanlı PATCH 400, bulunamayan hedef 404 döndürür. SQL hatasında rollback uygulanır.
+
+Transfer sayfasındaki ekleme, Düzenle ve Hedeflerden Çıkar formları bu API'leri kullanır. Başarıdan sonra güncel sayfa açılır; hata durumunda form korunur. JavaScript kapalıysa HTML POST yolları çalışır. Gerçek SQL CRUD kontrolü: `python -m tests.check_target_api --output target_api_evidence.json`; yazmalar rollback ile geri alınır.
