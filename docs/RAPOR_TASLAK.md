@@ -1143,28 +1143,28 @@ Geliştirme ve entegrasyon Ceyhun Eren tarafından yürütülmüştür. Ekip iç
 
 ### 12.2 Gerçekleştirilen İşler ve Sorumluluk Matrisi
 
-Talimat veren ve gerçekleştiren sütunları tamamlanmış geliştirme çalışmalarını, kontrol/sunum sütunu ise atanmış ekip sorumluluğunu gösterir. Matris, üyelerin incelemeleri tamamladığı şeklinde yorumlanmamalıdır. Teknik test sonuçları ilgili bölümlerde ayrı kanıtlarla verilmiştir; son teslim grup numarası ve tarih eklenerek yapılır.
+Aşağıdaki matris, mevcut proje çıktılarının inceleme, sunum ve bakım çalışmalarına yönelik görev atamasıdır. Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Sütunlar geçmişteki geliştirmeyi kimin yaptığına veya incelemelerin tamamlandığına ilişkin beyan içermez. Gerçekleştirilen teknik işlemler ve doğrulanmış test sonuçları raporun ilgili bölümlerinde açıklanmıştır.
 
-| No | Yapılan İş | Talimat Veren | Gerçekleştiren | Kontrol / Sunum Sorumlusu (atanan) |
+| No | Çalışma Başlığı | Yönlendirme (atanan) | Asıl Sorumlu (atanan) | Çapraz Kontrol (atanan) |
 | --- | --- | --- | --- | --- |
-| 1 | Gereksinimlerin belirlenmesi | Ceyhun Eren | Ceyhun Eren | Azra Bozkale |
-| 2 | E-R diyagramı | Ceyhun Eren | Ceyhun Eren | Azra Bozkale |
-| 3 | İlişkisel şemalar | Ceyhun Eren | Ceyhun Eren | Azra Bozkale |
-| 4 | Normalizasyon | Ceyhun Eren | Ceyhun Eren | Azra Bozkale |
-| 5 | SQL Server şeması | Ceyhun Eren | Ceyhun Eren | Azra Bozkale |
-| 6 | PK/FK tanımları | Ceyhun Eren | Ceyhun Eren | Azra Bozkale |
-| 7 | Nitelik kısıtlamaları | Ceyhun Eren | Ceyhun Eren | Derviş İlbey |
-| 8 | Örnek veriler | Ceyhun Eren | Ceyhun Eren | Derviş İlbey |
-| 9 | SQL sorgu dosyaları | Ceyhun Eren | Ceyhun Eren | Derviş İlbey |
-| 10 | Saklı yordam | Ceyhun Eren | Ceyhun Eren | Derviş İlbey |
-| 11 | Tetikleyiciler | Ceyhun Eren | Ceyhun Eren | Derviş İlbey |
-| 12 | Transaction kodu | Ceyhun Eren | Ceyhun Eren | Derviş İlbey |
-| 13 | COMMIT/ROLLBACK testleri | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren |
-| 14 | Web API entegrasyonu | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren |
-| 15 | Frontend geliştirme | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren |
-| 16 | Uygulama testleri | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren |
-| 17 | Rapor ve dokümantasyon | Ceyhun Eren | Ceyhun Eren | Ceyhun Eren |
-| 18 | Son kontrol ve teslim | Ceyhun Eren | Teslim koordinasyonu: Ceyhun Eren | Ceyhun Eren |
+| 1 | Gereksinimlerin belirlenmesi | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
+| 2 | E-R diyagramı | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
+| 3 | İlişkisel şemalar | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
+| 4 | Normalizasyon | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
+| 5 | SQL Server şeması | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
+| 6 | PK/FK tanımları | Derviş İlbey | Azra Bozkale | Ceyhun Eren |
+| 7 | Nitelik kısıtlamaları | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
+| 8 | Örnek veriler | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
+| 9 | SQL sorgu dosyaları | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
+| 10 | Saklı yordam | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
+| 11 | Tetikleyiciler | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
+| 12 | Transaction kodu | Ceyhun Eren | Derviş İlbey | Azra Bozkale |
+| 13 | COMMIT/ROLLBACK testleri | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
+| 14 | Web API entegrasyonu | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
+| 15 | Frontend geliştirme | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
+| 16 | Uygulama testleri | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
+| 17 | Rapor ve dokümantasyon | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
+| 18 | Son kontrol ve teslim | Azra Bozkale | Ceyhun Eren | Derviş İlbey |
 
 
 ## 13. SONUÇ VE DEĞERLENDİRME

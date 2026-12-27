@@ -449,10 +449,10 @@ jobs = ['Gereksinimlerin belirlenmesi','E-R diyagramı','İlişkisel şemalar','
         'SQL sorgu dosyaları','Saklı yordam','Tetikleyiciler','Transaction kodu',
         'COMMIT/ROLLBACK testleri','Web API entegrasyonu','Frontend geliştirme',
         'Uygulama testleri','Rapor ve dokümantasyon','Son kontrol ve teslim']
-para('Talimat veren ve gerçekleştiren sütunları tamamlanmış geliştirme çalışmalarını, kontrol/sunum sütunu ise atanmış ekip sorumluluğunu gösterir. Matris, üyelerin incelemeleri tamamladığı şeklinde yorumlanmamalıdır. Teknik test sonuçları ilgili bölümlerde ayrı kanıtlarla verilmiştir; son teslim grup numarası ve tarih eklenerek yapılır.')
-report_table(['No','Yapılan İş','Talimat Veren','Gerçekleştiren','Kontrol / Sunum Sorumlusu (atanan)'], [
- (i,job,'Ceyhun Eren', 'Ceyhun Eren' if i<18 else 'Teslim koordinasyonu: Ceyhun Eren',
-  'Azra Bozkale' if i<=6 else 'Derviş İlbey' if i<=12 else 'Ceyhun Eren')
+para('Aşağıdaki matris, mevcut proje çıktılarının inceleme, sunum ve bakım çalışmalarına yönelik görev atamasıdır. Her üye altı başlıkta asıl sorumlu, altı başlıkta yönlendiren ve altı başlıkta çapraz kontrol sorumlusudur. Sütunlar geçmişteki geliştirmeyi kimin yaptığına veya incelemelerin tamamlandığına ilişkin beyan içermez. Gerçekleştirilen teknik işlemler ve doğrulanmış test sonuçları raporun ilgili bölümlerinde açıklanmıştır.')
+team = ['Azra Bozkale', 'Derviş İlbey', 'Ceyhun Eren']
+report_table(['No','Çalışma Başlığı','Yönlendirme (atanan)','Asıl Sorumlu (atanan)','Çapraz Kontrol (atanan)'], [
+ (i,job,team[((i-1)//6+1)%3],team[(i-1)//6],team[((i-1)//6+2)%3])
  for i,job in enumerate(jobs,1)
 ], [9*mm,43*mm,29*mm,29*mm,60*mm])
 heading('13. SONUÇ VE DEĞERLENDİRME')
