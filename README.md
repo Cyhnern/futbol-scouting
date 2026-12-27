@@ -408,7 +408,7 @@ python -m tests.check_report_procedure
 python -m tests.check_transaction_demo
 ```
 
-PDF taslağı [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR_TASLAK.md](docs/RAPOR_TASLAK.md) dosyasındadır. Kapaktaki grup/öğrenci/ders sorumlusu alanları kullanıcı bilgileri gelince doldurulacaktır. Tam rapor şablonuyla son biçim kontrolü ve eksik olarak işaretlenen görseller tamamlanmadan teslim sürümü sayılmamalıdır. SQL kodları PDF'ye metin olarak eklenir.
+PDF taslağı [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR_TASLAK.md](docs/RAPOR_TASLAK.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı ekran görüntüsü raporun 6.2 bölümüne eklenmiştir. Kapaktaki grup/öğrenci/ders sorumlusu alanları kullanıcı bilgileri gelince doldurulacaktır. Kapak bilgileri ve tam rapor şablonuyla son biçim kontrolü tamamlanmadan teslim sürümü sayılmamalıdır. SQL kodları PDF'ye metin olarak eklenir.
 
 PDF'yi yeniden üretmek için uygulama sanal ortamından ayrı, isteğe bağlı rapor bağımlılıklarını kurun:
 

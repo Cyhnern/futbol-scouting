@@ -9,7 +9,7 @@ Bu proje, futbol kulüplerinin oyuncu gözlemlerini, scout raporlarını ve tran
 
 Veritabanı Microsoft SQL Server, sorgu dili T-SQL, uygulama sunucusu Python/Flask, arayüz HTML/CSS/JavaScript kullanır. Docker kurulumu uygulama ile ayrı bir SQL Server Express test ortamı sağlar. İş verileri JSON dosyalarında veya tarayıcı depolamasında tutulmaz.
 
-Bu belge, paylaşılan kapak ve değerlendirme maddelerine göre hazırlanmış teknik taslaktır. Tam rapor şablonuyla son biçim kontrolü, kapak bilgileri ve eksik işaretlenen görseller teslim öncesinde tamamlanmalıdır. Aşağıdaki test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez.
+Bu belge, paylaşılan kapak ve değerlendirme maddelerine göre hazırlanmış teknik taslaktır. Tam rapor şablonuyla son biçim kontrolü ve kapak bilgileri teslim öncesinde tamamlanmalıdır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.2’deki gerçek SSMS diyagram görüntüsü ise yerel SQL Server veritabanından alınmıştır.
 
 
 ## 2. PROJE GEREKSİNİMLERİ
@@ -236,7 +236,9 @@ GO
 
 ### 6.2 Veritabanı Diyagramı Ekran Görüntüsü
 
-EKSİK GÖRSEL: ssms_database_diagram.png. Bu alan teslim öncesinde tamamlanmalıdır.
+Aşağıdaki görüntü, SQL Server Management Studio 22 içinde yerel futbol_scouting_db veritabanına bağlanılarak alınmıştır. Diagram_0 adıyla kaydedilen diyagramda 10 uygulama tablosu ve yabancı anahtar bağlantıları genel görünümde gösterilir. Ayrıntılı alanlar Bölüm 3, Bölüm 5.2 ve tablo oluşturma SQL kodlarında verilmiştir.
+
+![ssms_database_diagram](evidence/ssms_database_diagram.png)
 
 
 ### 6.3 Mevcut Veritabanını Yükseltme
