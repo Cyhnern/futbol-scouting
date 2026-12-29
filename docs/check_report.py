@@ -6,7 +6,7 @@ import pypdfium2 as pdfium
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-path = ROOT / 'output/pdf/ProjeGrupNo_260260132_190260068_220260046.pdf'
+path = ROOT / 'output/pdf/Proje18_260260132_190260068_220260046.pdf'
 out = ROOT / 'output/qa'
 out.mkdir(parents=True, exist_ok=True)
 reader = PdfReader(path)
@@ -19,6 +19,10 @@ for value in ['CREATE OR ALTER PROCEDURE', 'COMMIT', 'ROLLBACK', '11.3 Frontend'
 assert '\ufffd' not in text
 assert 'taslak' not in text.casefold()
 assert 'taslak' not in str(reader.metadata).casefold()
+assert '27/12/2026' in reader.pages[0].extract_text()
+assert 'Grup No' in reader.pages[0].extract_text()
+assert 'I. Öğretim - Çift Numaralı Öğrenciler' in reader.pages[0].extract_text()
+assert '[GRUP' not in text and '[GG/AA/YYYY]' not in text
 (out / 'extracted.txt').write_text(text, encoding='utf-8')
 document = pdfium.PdfDocument(str(path))
 thumbnails = []

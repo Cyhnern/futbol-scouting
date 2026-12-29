@@ -1,6 +1,6 @@
 # Futbol Kulübü Scouting ve Transfer Yönetim Sistemi - Dönem Projesi Raporu
 
-Grup: [GRUP NO]; Azra Bozkale - 260260132; Derviş İlbey - 190260068; Ceyhun Eren - 220260046; ders sorumlusu: Dr. Öğr. Üyesi Ertan Bütün; teslim: [GG/AA/YYYY].
+Grup No: 18; I. Öğretim - Çift Numaralı Öğrenciler; Azra Bozkale - 260260132; Derviş İlbey - 190260068; Ceyhun Eren - 220260046; ders sorumlusu: Dr. Öğr. Üyesi Ertan Bütün; teslim: 27/12/2026.
 
 
 ## 1. GİRİŞ VE PROJE TANIMI
@@ -12,7 +12,7 @@ Bu proje, futbol kulüplerinin oyuncu gözlemlerini, scout raporlarını ve tran
 
 Veritabanı Microsoft SQL Server, sorgu dili T-SQL, uygulama sunucusu Python/Flask, arayüz HTML/CSS/JavaScript kullanır. Docker kurulumu uygulama ile ayrı bir SQL Server Express test ortamı sağlar. İş verileri JSON dosyalarında veya tarayıcı depolamasında tutulmaz.
 
-Bu belge, 2026_VeriTabani_Donem_Projesi_Rapor_Formati_Guncel.docx şablonunun 1-13 bölümleri esas alınarak hazırlanmıştır. Kapaktaki grup numarası ve teslim tarihi teslim öncesinde doldurulmalıdır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.3’teki kullanıcı tarafından sağlanan SSMS diyagramı ise yerel SQL Server veritabanına aittir.
+Bu belge, 2026_VeriTabani_Donem_Projesi_Rapor_Formati_Guncel.docx şablonunun 1-13 bölümleri esas alınarak hazırlanmıştır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.3’teki kullanıcı tarafından sağlanan SSMS diyagramı ise yerel SQL Server veritabanına aittir.
 
 
 ### 1.2 Hedef Kullanıcılar
@@ -1143,7 +1143,7 @@ Proje Azra Bozkale, Derviş İlbey ve Ceyhun Eren tarafından ekip çalışması
 
 ### 12.2 Gerçekleştirilen İşler ve Sorumluluk Matrisi
 
-Talimat Veren ilgili çalışmayı yönlendiren üyeyi, Gerçekleştiren çalışmanın ana sorumlusunu, Kontrol Eden ise çıktıyı inceleyen diğer üyeyi gösterir. Ortak yürütülen çalışmalarda birincil sorumluluk esas alınmıştır. Her üye altı başlıkta gerçekleştiren, altı başlıkta yönlendiren ve altı başlıkta kontrol eden olarak yer alır. Son teslim için grup numarası ve teslim tarihi eklenir.
+Talimat Veren ilgili çalışmayı yönlendiren üyeyi, Gerçekleştiren çalışmanın ana sorumlusunu, Kontrol Eden ise çıktıyı inceleyen diğer üyeyi gösterir. Ortak yürütülen çalışmalarda birincil sorumluluk esas alınmıştır. Her üye altı başlıkta gerçekleştiren, altı başlıkta yönlendiren ve altı başlıkta kontrol eden olarak yer alır.
 
 | No | Yapılan İş / Özellik | Talimat Veren | Gerçekleştiren | Kontrol Eden | Durum |
 | --- | --- | --- | --- | --- | --- |
@@ -1164,14 +1164,14 @@ Talimat Veren ilgili çalışmayı yönlendiren üyeyi, Gerçekleştiren çalı�
 | 15 | Frontend geliştirme | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
 | 16 | Uygulama testleri | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
 | 17 | Rapor ve dokümantasyon | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Çıktı hazır |
-| 18 | Son kontrol ve teslim | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Grup no ve tarih girilecek |
+| 18 | Son kontrol ve teslim | Azra Bozkale | Ceyhun Eren | Derviş İlbey | Teslim dosyası hazır |
 
 
 ## 13. SONUÇ VE DEĞERLENDİRME
 
 Proje ilişkisel modelleme, anahtar/kısıt tasarımı ve T-SQL iş mantığını çalışan bir web uygulamasına bağlamaktadır. Kalıcı kimlik ile ekrandaki sıra numarasının ayrılması, doğum gününe göre yaş hesabı ve rapor ortalamasının tetikleyiciyle korunması veri tutarlılığı açısından temel kazanımlardır. Transaction sahipliği ve savepoint kullanımı, Python ve SSMS çağrılarında işlemin yanlışlıkla erken commit edilmesini önler. Docker ortamıyla çalışma verisinden bağımsız doğrulama yapılabilmiştir.
 
-Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Ekip çalışmaları ve sorumluluk dağılımı Bölüm 12’de gösterilmiştir. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.
+Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Ekip çalışmaları ve sorumluluk dağılımı Bölüm 12’de gösterilmiştir.
 
 
 ## EK A. KURULUM, DOĞRULAMA VE KAYNAKLAR

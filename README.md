@@ -4,6 +4,12 @@
 
 Her ekip üyesi aşağıdaki kurulumu kendi bilgisayarında bir kez yapar. GitHub kodları paylaşır; bilgisayarınızdaki veritabanı kayıtlarını otomatik paylaşmaz.
 
+### ZIP sürümünden güncelleme
+
+`futbol-scouting-duzeltilmis.zip` ile karşılaştırılan sürümde Web API, transfer hedefi düzenleme, transaction yönetimi ve tamamlanmış Grup 18 raporu korunmuştur. Eski ZIP dosyalarını güncel projenin üzerine kopyalamayın; güncel sürümü bu depodan alın. Karşılaştırma ayrıntıları [ZIP inceleme notundadır](docs/ZIP_IMPORT.md).
+
+Python 3.13 kullanıyorsanız da `pip install -r requirements.txt` komutu geçerlidir: bu sürümde pyodbc 5.5.0, daha eski Python sürümlerinde mevcut pyodbc 5.1.0 seçilir. Windows'ta SQL Server ve ODBC sürücüsü ayrıca kurulu olmalıdır. Mevcut veritabanını koruyarak güncellemek için sanal ortamınızdan `python update_labels.py`, ardından `python app.py` çalıştırın; adres [http://localhost:5000](http://localhost:5000).
+
 ## Docker ile kurulum — Windows / Mac / Linux
 
 Docker yönteminde bilgisayara ayrıca Python, ODBC veya SQL Server kurmanız gerekmez; bunlar konteynerlerde hazırlanır. **SQL Server 2025 Express ve T-SQL kullanmaya devam ederiz.** Aşağıdaki komutlar GitHub'dan klonlanan deponun kökünde çalıştırılır.
@@ -410,7 +416,7 @@ python -m tests.check_target_api
 python -m tests.check_contract_trigger
 ```
 
-PDF raporu [output/pdf](output/pdf/) klasöründedir; düzenlenebilir teknik metin [docs/RAPOR.md](docs/RAPOR.md) dosyasındadır. Gerçek SSMS veritabanı diyagramı raporun 6.3 bölümündedir. Üç öğrencinin bilgileri ve duyurudaki ders sorumlusu eklenmiştir. Grup numarası ve teslim tarihi doğrulanınca doldurulmalıdır. SQL kodları PDF'ye metin olarak eklenir. Bölüm 12.2 hocanın istediği Talimat Veren, Gerçekleştiren, Kontrol Eden ve Durum sütunlarını içerir; her üyeye altı iş başlığı düşer.
+PDF raporu [output/pdf/Proje18_260260132_190260068_220260046.pdf](output/pdf/Proje18_260260132_190260068_220260046.pdf) dosyasındadır; düzenlenebilir teknik metin [docs/RAPOR.md](docs/RAPOR.md) içindedir. Gerçek SSMS veritabanı diyagramı raporun 6.3 bölümündedir. Üç öğrencinin bilgileri ve duyurudaki ders sorumlusu eklenmiştir. Teslim tarihi 27/12/2026, grup numarası 18, öğretim bilgisi I. Öğretim - Çift Numaralı Öğrenciler olarak yazılmıştır. SQL kodları PDF'ye metin olarak eklenir. Bölüm 12.2 hocanın istediği Talimat Veren, Gerçekleştiren, Kontrol Eden ve Durum sütunlarını içerir; her üyeye altı iş başlığı düşer.
 
 PDF'yi yeniden üretmek için uygulama sanal ortamından ayrı, isteğe bağlı rapor bağımlılıklarını kurun:
 
@@ -423,4 +429,4 @@ python docs/build_report.py
 
 Transfer hedeflerinde **Düzenle** ile bedel, durum ve etiket değiştirilebilir. JavaScript açıkken ekleme `POST /api/transfer-hedefleri`, düzenleme `PATCH /api/transfer-hedefleri/<id>`, çıkarma `DELETE /api/transfer-hedefleri/<id>` üzerinden yapılır. Oyuncu kaydı silinmez. API ve HTML yazmaları CSRF korumalıdır; ayrıntılar [API rehberindedir](docs/API.md).
 
-Rapor, hocanın 1-13 bölümlü şablonuna göre gereksinim tablolarını, SQL eşleştirmesini, testleri ve sonuç değerlendirmesini içerir. Ekip: Azra Bozkale (260260132), Derviş İlbey (190260068), Ceyhun Eren (220260046). Kullanıcının ekip çalışması açıklamasına göre dağılım: Azra 1-6 tasarım/şema, Derviş 7-12 SQL/iş kuralları, Ceyhun 13-18 test/API/frontend/rapor/teslim başlıkları. Her üye gerçekleştiren, yönlendiren ve kontrol eden sütunlarının her birinde altı kez yer alır. Grup numarası ve teslim tarihi doldurulunca kapak tamamlanır. Şablondaki diyagram başlığı 6.3 olarak korunmuştur; eski 6.2 referansları bu bölümü ifade eder.
+Rapor, hocanın 1-13 bölümlü şablonuna göre gereksinim tablolarını, SQL eşleştirmesini, testleri ve sonuç değerlendirmesini içerir. Ekip: Azra Bozkale (260260132), Derviş İlbey (190260068), Ceyhun Eren (220260046). Kullanıcının ekip çalışması açıklamasına göre dağılım: Azra 1-6 tasarım/şema, Derviş 7-12 SQL/iş kuralları, Ceyhun 13-18 test/API/frontend/rapor/teslim başlıkları. Her üye gerçekleştiren, yönlendiren ve kontrol eden sütunlarının her birinde altı kez yer alır. Şablondaki diyagram başlığı 6.3 olarak korunmuştur; eski 6.2 referansları bu bölümü ifade eder.

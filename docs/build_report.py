@@ -27,7 +27,8 @@ EVIDENCE = DOCS / 'evidence'
 OUTPUT = ROOT / 'output' / 'pdf'
 OUTPUT.mkdir(parents=True, exist_ok=True)
 EVIDENCE.mkdir(parents=True, exist_ok=True)
-PDF = OUTPUT / 'ProjeGrupNo_260260132_190260068_220260046.pdf'
+PDF = OUTPUT / 'Proje18_260260132_190260068_220260046.pdf'
+SUBMISSION_DATE = '27/12/2026'
 WIDTH, HEIGHT = A4
 CONTENT = WIDTH - 40 * mm
 BLUE = colors.HexColor('#235c91')
@@ -84,7 +85,7 @@ def footer(canvas, doc):
 
 story = []
 markdown = ['# Futbol Kulübü Scouting ve Transfer Yönetim Sistemi - Dönem Projesi Raporu',
-            '\nGrup: [GRUP NO]; Azra Bozkale - 260260132; Derviş İlbey - 190260068; Ceyhun Eren - 220260046; ders sorumlusu: Dr. Öğr. Üyesi Ertan Bütün; teslim: [GG/AA/YYYY].\n']
+            '\nGrup No: 18; I. Öğretim - Çift Numaralı Öğrenciler; Azra Bozkale - 260260132; Derviş İlbey - 190260068; Ceyhun Eren - 220260046; ders sorumlusu: Dr. Öğr. Üyesi Ertan Bütün; teslim: ' + SUBMISSION_DATE + '.\n']
 
 
 def heading(title, level=1):
@@ -219,12 +220,13 @@ story.append(Spacer(1, 18 * mm))
 story.append(Paragraph('<b>FUTBOL KULÜBÜ SCOUTING VE<br/>TRANSFER YÖNETİM SİSTEMİ</b>',
                        ParagraphStyle('Title', parent=CENTER, textColor=BLUE, fontSize=15, leading=20)))
 story.append(Spacer(1, 28 * mm))
-cover_rows = [('Grup No', '[GRUP NUMARASI]'),
+cover_rows = [('Grup No', '18'),
+              ('Öğretim', 'I. Öğretim - Çift Numaralı Öğrenciler'),
               ('Takım Üyesi 1', '260260132 - Azra Bozkale'),
               ('Takım Üyesi 2', '190260068 - Derviş İlbey'),
               ('Takım Üyesi 3', '220260046 - Ceyhun Eren'),
               ('Ders Sorumlusu', 'Dr. Öğr. Üyesi Ertan Bütün'),
-              ('Teslim Tarihi', '[GG/AA/YYYY]')]
+              ('Teslim Tarihi', SUBMISSION_DATE)]
 table = Table([[Paragraph(a, SMALL), Paragraph(b, SMALL)] for a, b in cover_rows],
               colWidths=[48 * mm, 110 * mm])
 table.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), .5, colors.grey),
@@ -242,7 +244,7 @@ heading('1. GİRİŞ VE PROJE TANIMI')
 heading('1.1 Projenin Amacı ve Kapsamı', 2)
 para('Bu proje, futbol kulüplerinin oyuncu gözlemlerini, scout raporlarını ve transfer hedeflerini ilişkisel bir veritabanında yönetmek amacıyla geliştirilmiştir. Oyuncular mevki, yaş ve piyasa değerine göre aranır; scout değerlendirmeleri puan ve yorumlarıyla saklanır. Yönetici transfer hedefi ekleyebilir ve çıkarabilir.')
 para('Veritabanı Microsoft SQL Server, sorgu dili T-SQL, uygulama sunucusu Python/Flask, arayüz HTML/CSS/JavaScript kullanır. Docker kurulumu uygulama ile ayrı bir SQL Server Express test ortamı sağlar. İş verileri JSON dosyalarında veya tarayıcı depolamasında tutulmaz.')
-para('Bu belge, 2026_VeriTabani_Donem_Projesi_Rapor_Formati_Guncel.docx şablonunun 1-13 bölümleri esas alınarak hazırlanmıştır. Kapaktaki grup numarası ve teslim tarihi teslim öncesinde doldurulmalıdır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.3’teki kullanıcı tarafından sağlanan SSMS diyagramı ise yerel SQL Server veritabanına aittir.')
+para('Bu belge, 2026_VeriTabani_Donem_Projesi_Rapor_Formati_Guncel.docx şablonunun 1-13 bölümleri esas alınarak hazırlanmıştır. SQL ve tarayıcı test kanıtları ayrı Docker demo veritabanına aittir; yerel 200 oyunculuk veri kümesini temsil etmez. Bölüm 6.3’teki kullanıcı tarafından sağlanan SSMS diyagramı ise yerel SQL Server veritabanına aittir.')
 
 heading('1.2 Hedef Kullanıcılar', 2)
 para('Scoutlar oyuncu gözlemleri ve raporlarıyla; transfer sorumluları aday listesi, bedel ve durum takibiyle; teknik ekip oyuncu profili ve performans karşılaştırmasıyla ilgilenir. Bu roller kullanım senaryosudur; mevcut yerel ders demosunda ayrı kullanıcı hesabı ve rol tabanlı erişim sistemi uygulanmamıştır. Proje canlı transfer sözleşmesi, ödeme veya gerçek zamanlı veri sağlayıcısı içermez.')
@@ -449,16 +451,16 @@ jobs = ['Gereksinimlerin belirlenmesi','E-R diyagramı','İlişkisel şemalar','
         'SQL sorgu dosyaları','Saklı yordam','Tetikleyiciler','Transaction kodu',
         'COMMIT/ROLLBACK testleri','Web API entegrasyonu','Frontend geliştirme',
         'Uygulama testleri','Rapor ve dokümantasyon','Son kontrol ve teslim']
-para('Talimat Veren ilgili çalışmayı yönlendiren üyeyi, Gerçekleştiren çalışmanın ana sorumlusunu, Kontrol Eden ise çıktıyı inceleyen diğer üyeyi gösterir. Ortak yürütülen çalışmalarda birincil sorumluluk esas alınmıştır. Her üye altı başlıkta gerçekleştiren, altı başlıkta yönlendiren ve altı başlıkta kontrol eden olarak yer alır. Son teslim için grup numarası ve teslim tarihi eklenir.')
+para('Talimat Veren ilgili çalışmayı yönlendiren üyeyi, Gerçekleştiren çalışmanın ana sorumlusunu, Kontrol Eden ise çıktıyı inceleyen diğer üyeyi gösterir. Ortak yürütülen çalışmalarda birincil sorumluluk esas alınmıştır. Her üye altı başlıkta gerçekleştiren, altı başlıkta yönlendiren ve altı başlıkta kontrol eden olarak yer alır.')
 team = ['Azra Bozkale', 'Derviş İlbey', 'Ceyhun Eren']
 report_table(['No','Yapılan İş / Özellik','Talimat Veren','Gerçekleştiren','Kontrol Eden','Durum'], [
  (i,job,team[((i-1)//6+1)%3],team[(i-1)//6],
-  team[((i-1)//6+2)%3], 'Çıktı hazır' if i<18 else 'Grup no ve tarih girilecek')
+  team[((i-1)//6+2)%3], 'Çıktı hazır' if i<18 else 'Teslim dosyası hazır')
  for i,job in enumerate(jobs,1)
 ], [8*mm,40*mm,26*mm,30*mm,35*mm,31*mm])
 heading('13. SONUÇ VE DEĞERLENDİRME')
 para('Proje ilişkisel modelleme, anahtar/kısıt tasarımı ve T-SQL iş mantığını çalışan bir web uygulamasına bağlamaktadır. Kalıcı kimlik ile ekrandaki sıra numarasının ayrılması, doğum gününe göre yaş hesabı ve rapor ortalamasının tetikleyiciyle korunması veri tutarlılığı açısından temel kazanımlardır. Transaction sahipliği ve savepoint kullanımı, Python ve SSMS çağrılarında işlemin yanlışlıkla erken commit edilmesini önler. Docker ortamıyla çalışma verisinden bağımsız doğrulama yapılabilmiştir.')
-para('Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Ekip çalışmaları ve sorumluluk dağılımı Bölüm 12’de gösterilmiştir. Kapaktaki grup numarası ve teslim tarihi tamamlanarak son teslim dosyası hazırlanır.')
+para('Karşılaşılan sorunlar arasında eski sütun adının yükseltilmesi, manuel çıkarılan hedefin ilgisiz not değişiminde tekrar eklenmesi ve çok platformlu SQL Server kurulumu yer almıştır. Çözümler sırasıyla veri koruyan şema yükseltmesi, sözleşme değişimini denetleyen tetikleyici ve Apple Silicon için harici SQL Server seçeneğidir. Transfer CRUD ve çok satırlı sözleşme testlerinin gerçek SQL doğrulaması ve Chrome üzerinden arayüz kontrolü tamamlanmıştır. Ekip çalışmaları ve sorumluluk dağılımı Bölüm 12’de gösterilmiştir.')
 heading('EK A. KURULUM, DOĞRULAMA VE KAYNAKLAR')
 para('Üç ekip üyesinin kurulum ve GitHub çalışma adımları README.md içindedir. Windows’ta SQL Server Express/SSMS ve ODBC ile yerel kurulum; Docker’da uygulama ve SQL Server birlikte kullanılabilir. Apple Silicon için ARM uygulama konteyneri ve harici x86-64 SQL Server yolu belgelenmiştir. Docker volume verisi ve GitHub kodu farklıdır; git pull veritabanı kayıtlarını eşitlemez.')
 para('Birim testleri: python -m unittest discover -s tests -v. Gerçek SQL Server kontrolleri: python -m tests.check_api; python -m tests.check_report_procedure; python -m tests.check_transaction_demo. Sonuncusu yalnız ayrı demo veritabanı içindir. Test kanıtları raporda gerçek çalıştırma değerleriyle kullanılmıştır; yeniden çalıştırıldığında kimlik, tarih, ortalama ve sayılar değişebilir.')
